@@ -185,7 +185,11 @@ corner, and the wedges and deck don't carry any of the weight from above.
 Everything packs flat inside the top's footprint, in two layers (the top, then the deck with the other 16 parts round it), a stack about 32 mm tall (I pack it with
 `kotatsu/storage.py`, flipping parts over where that helps).
 
-## The design space (`make optimize`, 2026-11, for the "+" legs: TODO rerun for the diagonal legs)
+## Ideas tried
+What I tried and didn't take, or took only in part. The bigger alternatives live on as git tags (see "Earlier
+designs" below); these were tried in memory, against the same checks.
+
+### The design space (`make optimize`, 2026-11, for the "+" legs: TODO rerun for the diagonal legs)
 With `kotatsu/optimize.py` I sampled 384 designs over 8 knobs (`[optimize.knobs]`: the deck's arm width, fillets and
 ring, the legs' lower width, haunch, taper and foot), kept the ones that cut, box and ship free with the knees
 reaching under the top, then ran the FEA on the 48 most promising (plate A under the 200 N shove, plate B, the
@@ -203,7 +207,7 @@ deck's hard hand cases). What I found:
   The slimmest that passes is 61.9 mm (−2 %), at 88 % of strength and $0.05 more; the cheapest saves $0.59 with legs
   19 % wider. So on these knobs the design is already at the edge for looks, and economics can't be traded at all.
 
-## The heater turned 45°, tried and rejected (2026-11, prototype)
+### The heater turned 45° (2026-11, prototype): rejected
 Turning the heater, cradle and ring 45° (a diamond well, the arms meeting the ring mid-side) was tried in memory
 against today's deck, with the same loads turned with it (deck FEA at h = 10, wedges tight):
 - the ring's corners point at the sitters with nothing under them: a hand there uses 146–233 % of the ring's
@@ -213,7 +217,7 @@ against today's deck, with the same loads turned with it (deck FEA at h = 10, we
 Today's orientation is the natural one for an X deck: each arm lands on a ring corner, so every ring side spans
 between two supported corners.
 
-## A bracket-shaped haunch, tried and not taken (2026-11, prototype)
+### A bracket-shaped haunch (2026-11, prototype): not taken
 A concave sweep from the narrow leg up to a wing under the deck, in place of the S-curve haunch (FEA at 14.1 mm,
 the 388 mm frame; today: 77 %, 3.6 mm sway, $305.56 by my model, 530 mm between the legs at knee height):
 - the owner's sketch, the wing to 226 mm: 97 %, 4.3 mm, $310.94 (the plate's box 56 mm wider);
@@ -222,25 +226,52 @@ the 388 mm frame; today: 77 %, 3.6 mm sway, $305.56 by my model, 530 mm between 
   less at knee height, 93-116 % at the head slot's root, $3-8 dearer.
 The slot root needs the wood under it, and a long wing is far from it. The owner kept today's legs.
 
-## What's left to save on the price
+### An adversarial savings review (2026-11)
+No substantial saving survived the checks. A smaller frame saves $5-7 but gives up 60-80 mm of room between the legs
+and fails the loose-top check; a 12 mm top saves 1.5 kg but sags 14.8 mm and uses 58 %; a 12 mm deck fails at 94 %
+with the wedges tight. Its risks to watch are under "Still open".
+
+### What's left to save on the price
 Little: the design is at uMake's price floor (`docs/quote.md`, "What can still be saved"). About 40 % of the bill
 doesn't depend on the design, the remaining cut is all required, and wood inside a part's box is free. A solid
 deck would save about $4 but costs 3.8 kg and the knee room in the X's openings, so I'm keeping the X. The bigger
 unknown is uMake's finalization. v1's receipt was $405.83 + tax = $454.53, $52.50 more than the cart's
 $353.33 (TODO-verify what was added; if it repeats, v2's $310.80 becomes about $357 + tax, about $400).
 
+### Veneer and edge banding on the top (owner 2026-11): the veneer dropped, the birch banding taken
+Glue in a finish is allowed (AGENTS.md); nothing structural changes. The heater's warmth doesn't reach the top
+under the quilt (owner), so iron-on (hot-melt or PVA) veneer is fine; contact cement is still a poor choice (veneer
+creeps and cracks on it). Veneer **both faces**, or the top cups with the seasons. The top gets about 1 mm
+thicker. Options found on Amazon.ca (prices 2026-11, before tax, TODO-verify; Home Depot Canada has only melamine
+banding and unglued 24"-wide oak, RONA no real-wood veneer):
+
+| Item | Size | Price | Notes |
+|---|---|---|---|
+| Maplewood veneer, iron-on (hot-melt), real wood | 24 × 96" | $91.95 | One sheet covers one face with a seam down the middle (two 24 × 35" pieces) |
+| Birchwood veneer, iron-on (hot-melt), real wood | 24 × 96" | $94.95 | The same, in birch, to match the frame |
+| Edge Supply flat-cut maple veneer, paper-backed, unglued | 48 × 96" | $323.55 | Both faces from one sheet, no seams; needs glue (PVA, ironed on) |
+| White oak veneer, paper-backed, flat cut / rift | 48 × 96" | $333.20 / $468.88 | Seamless; warmer and more expensive |
+| Edge Supply maple banding, iron-on, unfinished | ¾" × 25 ft | $25.33 | The perimeter is about 11 ft |
+| Yarlung birch banding, iron-on | ¾" × 250 ft | $25.99 | Matches the frame |
+| Edge Supply white oak banding, iron-on | ¾" × 50 ft | $54.22 | |
+
+- Cheapest: two iron-on sheets (maple or birch, about $185-190) and a 25 ft roll of banding, about $210 + tax.
+  Seamless: the 48 × 96" maple sheet, glue and maple banding, about $365 + tax.
+- Avoid pre-finished (lacquered) banding. It won't take the Osmo like the veneer does.
+- Banding is about 0.5 mm thick, so the edges can only be eased about 1 mm, not rounded 2-3 mm, and it rules out
+  the undercut bevel. Without banding, the bevel cuts through the underside veneer and shows the plies, as planned.
+- Order of work: veneer the underside, then the top face; trim the overhang; band the edge if banding; sand
+  lightly (the veneer is about 0.6 mm: 180-220 by hand); oil.
+
 ## Still open
-- **From the adversarial savings review (2026-11):** no substantial saving survives
-  the checks (a smaller frame saves $5-7 but gives up 60-80 mm of room between the legs and fails the loose-top
-  check; a 12 mm top saves 1.5 kg but sags 14.8 mm and uses 58 %; a 12 mm deck fails at 94 % tight). Risks to
-  watch: the twist figures assume each crosspiece gets the wedge's whole clamp (with half of it, the joints would
+- **Risks from the adversarial savings review (2026-11):** the twist figures assume each crosspiece gets the wedge's whole clamp (with half of it, the joints would
   open at about 100 N, under the 115 N check): twist the frame by hand at the fit-up and after it settles. With
   slack wedges the deck is at 97-99 % of its rough strength, so keep them tight. TODO-verify the heater's panel
   height (35 mm, from a photo), its plug, cord and knob clearance in the well, and its cUL / cETL / CSA label.
   The 860 mm top in a 91 cm box has little room for packing, so check free shipping in the cart before ordering.
 1. **The 15 mm sheet.** Order uMake's "15mm" Baltic birch (its "16mm" is probably 5/8", too thick). Its
    real thickness range is assumed at 14.1–15.7 mm: TODO-verify. Windsor Plywood's 15 mm B/B measures 15.0 ± 0.1 mm
-   (`docs/research.md`), well inside it. uMake requoted for the diagonal legs: $303.98, $306.84 with the slim kicked legs, $306.91 with the taller crosspiece, $309.33 with the 170 mm heads and the lower frame, and $310.80 at v1's height, 388 mm (`docs/quote.md`).
+   (`docs/research.md`), well inside it. The current quote is $310.80 for the 18 parts (`docs/quote.md` has how it got there).
 2. **Heater details.** The screws' length (the tips must stay inside the 15 mm cheek), and the control panel's
    real height (read off a photo: the knob and plug must clear the deck's underside, and stick out under the ring). With the futon now over the heater, check
    its top stays cool to the touch on high (owner, 2026-11: 40 °C on v1, the same heater: fine). Look for a cUL, cETL or CSA mark on the rating label.
@@ -281,31 +312,6 @@ The pale birch look of v1 is the goal (owner, 2026-11). All by hand, at no cost 
   overnight between them, on **both faces and the edges equally**, so the top can't cup over the heater.
 - No essential oils (hinoki scent). The cat sleeps in the warm kotatsu, and many are toxic to cats.
 
-### Veneer and edge banding on the top, considered and dropped (owner 2026-11: too pricey for what it adds; the plan is Osmo on the birch, with a palm sander)
-Glue in a finish is allowed (AGENTS.md); nothing structural changes. The heater's warmth doesn't reach the top
-under the quilt (owner), so iron-on (hot-melt or PVA) veneer is fine; contact cement is still a poor choice (veneer
-creeps and cracks on it). Veneer **both faces**, or the top cups with the seasons. The top gets about 1 mm
-thicker. Options found on Amazon.ca (prices 2026-11, before tax, TODO-verify; Home Depot Canada has only melamine
-banding and unglued 24"-wide oak, RONA no real-wood veneer):
-
-| Item | Size | Price | Notes |
-|---|---|---|---|
-| Maplewood veneer, iron-on (hot-melt), real wood | 24 × 96" | $91.95 | One sheet covers one face with a seam down the middle (two 24 × 35" pieces) |
-| Birchwood veneer, iron-on (hot-melt), real wood | 24 × 96" | $94.95 | The same, in birch, to match the frame |
-| Edge Supply flat-cut maple veneer, paper-backed, unglued | 48 × 96" | $323.55 | Both faces from one sheet, no seams; needs glue (PVA, ironed on) |
-| White oak veneer, paper-backed, flat cut / rift | 48 × 96" | $333.20 / $468.88 | Seamless; warmer and more expensive |
-| Edge Supply maple banding, iron-on, unfinished | ¾" × 25 ft | $25.33 | The perimeter is about 11 ft |
-| Yarlung birch banding, iron-on | ¾" × 250 ft | $25.99 | Matches the frame |
-| Edge Supply white oak banding, iron-on | ¾" × 50 ft | $54.22 | |
-
-- Cheapest: two iron-on sheets (maple or birch, about $185-190) and a 25 ft roll of banding, about $210 + tax.
-  Seamless: the 48 × 96" maple sheet, glue and maple banding, about $365 + tax.
-- Avoid pre-finished (lacquered) banding. It won't take the Osmo like the veneer does.
-- Banding is about 0.5 mm thick, so the edges can only be eased about 1 mm, not rounded 2-3 mm, and it rules out
-  the undercut bevel. Without banding, the bevel cuts through the underside veneer and shows the plies, as planned.
-- Order of work: veneer the underside, then the top face; trim the overhang; band the edge if banding; sand
-  lightly (the veneer is about 0.6 mm: 180-220 by hand); oil.
-
 ## Earlier designs
 - **v1**, as ordered and built: 18 mm birch, the heater hung under the deck from wedged cheeks, R20
   corners. Git tag `v1-ordered` (and `main` until v2 merges).
@@ -314,7 +320,7 @@ banding and unglued 24"-wide oak, RONA no real-wood veneer):
   5.8 m less cutting, 0.8 kg lighter, 22 mm more room between the legs, and a little stronger and stiffer in the FEA.
   Slimmed and kicked, they're now $21.18 less ($306.84 against $328.02), 5.7 m less cutting, 1.0 kg lighter and 5 mm
   more room between the legs (642 against 637 mm).
-- **v2's H deck** (four notches round the heater well, a wedge in all 8 tenons): commit ced3313 on the v2 branch.
+- **v2's H deck** (four notches round the heater well, a wedge in all 8 tenons): commit ced3313 (in `main`'s history).
 - The 120 × 80 top in three boards with decorative seams (dovetails, arrowheads, maple leaves and more),
   and the 120 × 90 and Ø 90 tables: git tag `seams-archive`.
 - The solid-sided frame (tapered legs, flared feet) and a splayed-leg yagura: git tag `frame-variants-archive`.
