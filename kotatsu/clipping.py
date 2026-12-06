@@ -180,12 +180,10 @@ def cats(p, sc) -> tuple[list[list[dict]], object]:
             else:
                 x, y, z = placed["pos"]
                 yaw = placed.get("yaw", 0.0)
-                R = lambda u, v: (x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw))
                 out.append(_curled_cat_parts(x, y, z, yaw))
         elif q["kind"] == "cat_curled":                      # web/ambiance.js cat(): the loaf and the head
             x, y, z = q["pos"]
             yaw = q.get("yaw", 0.0)
-            R = lambda u, v: (x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw))
             out.append(_curled_cat_parts(x, y, z, yaw))
     return out, cloth
 

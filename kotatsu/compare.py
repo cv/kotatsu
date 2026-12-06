@@ -54,7 +54,6 @@ def v1_key() -> str:
 def v1_export() -> dict:
     """v1's 3-D export, built from its own code (cached in out/v1, rebuilt when the tag or _EXPORT moves)."""
     out = ROOT / "out" / "v1"
-    rev = subprocess.run(["git", "rev-parse", TAG], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     k = v1_key()
     cache = out / f"export-{k}.json"
     if cache.exists():

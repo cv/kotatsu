@@ -3,7 +3,7 @@ import re
 
 import pytest
 
-from kotatsu import comfort, frame, heights, loads, params, price, stiffness, storage
+from kotatsu import comfort, frame, heights, loads, price, stiffness, storage
 from kotatsu.params import ROOT
 
 
