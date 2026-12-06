@@ -74,12 +74,6 @@ function roomMap(C) { // the clear-height difference (kotatsu/compare.py), v2 - 
   return plane;
 }
 
-// local (u, v, w=extrude) -> world, per panel axis
-const BASIS = {
-  x: new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1),
-  y: new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1),
-};
-
 export class Viewer3D {
   constructor(container) {
     this.c = container;
@@ -247,16 +241,11 @@ export class Viewer3D {
       let shape = part.shape;
       if (pl.mirror) shape = { ext: shape.ext.map(([u, v]) => [-u, v]).reverse(), holes: shape.holes.map((h) => h.map(([u, v]) => [-u, v]).reverse()) };
       const m = slab(shape, t, pl.kind, part.grain || "u");
-      if (pl.matrix) m.applyMatrix4(new THREE.Matrix4().set(...pl.matrix)); // Python's placement (diagonal legs)
-      else {
-        if (pl.axis !== "z") m.applyMatrix4(BASIS[pl.axis]);
-        m.position.set(...pl.origin);
-      }
+      const M = new THREE.Matrix4().set(...pl.matrix);   // Python's single 4x4 placement transform
+      m.applyMatrix4(M);
       const kind = pl.kind === "wedge" ? "wedge" : "frame";
       push(m, kind, pl.moves, pl.kind !== "frame"); // the legs are there from the start
-      const M = pl.matrix ? new THREE.Matrix4().set(...pl.matrix)
-        : (pl.axis !== "z" ? BASIS[pl.axis].clone() : new THREE.Matrix4()).premultiply(new THREE.Matrix4().makeTranslation(...pl.origin));
-      (this.slots[pl.part] ??= []).push({ M: M.premultiply(new THREE.Matrix4().makeTranslation(off.x, off.y, off.z)), mirror: !!pl.mirror, it: this.items.at(-1) });
+      (this.slots[pl.part] ??= []).push({ M: M.clone().premultiply(new THREE.Matrix4().makeTranslation(off.x, off.y, off.z)), mirror: !!pl.mirror, it: this.items.at(-1) });
       this.itemPart.set(this.items.at(-1), pl.part);
     }
     if (T.compare) {                                     // v1 as a ghost, and where v2 has more or less room
@@ -266,8 +255,7 @@ export class Viewer3D {
         let shape = by1[pl.part].shape;
         if (pl.mirror) shape = { ext: shape.ext.map(([u, v]) => [-u, v]).reverse(), holes: shape.holes.map((h) => h.map(([u, v]) => [-u, v]).reverse()) };
         const m = ghostSlab(shape, t1);
-        if (pl.matrix) m.applyMatrix4(new THREE.Matrix4().set(...pl.matrix));
-        else { if (pl.axis !== "z") m.applyMatrix4(BASIS[pl.axis]); m.position.set(...pl.origin); }
+        m.applyMatrix4(new THREE.Matrix4().set(...pl.matrix));
         push(m, "ghost");
       }
       const hb = new THREE.Mesh(new THREE.BoxGeometry(...V.heater.size), new THREE.MeshBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: 0.2, depthWrite: false }));

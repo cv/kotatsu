@@ -97,28 +97,21 @@ def clear_height(export: dict, cx: float, cy: float, xs: np.ndarray, ys: np.ndar
     inside = (np.abs(X - hx) <= sx / 2) & (np.abs(Y - hy) <= sy / 2)
     H = np.where(inside, np.minimum(H, hzc - sz / 2), H)
     shapes = {pt["name"]: _poly(pt["shape"]) for pt in F["parts"]}
+    from . import frame
     for pl in F["placed"]:
         if pl["kind"] == "wedge":
             continue
         g = shapes[pl["part"]]
-        ox, oy, oz = pl["origin"]
-        if pl["axis"] == "z":                                  # a flat part: its underside is overhead
-            gw = translate(g, ox, oy)
-            H = np.where(contains_xy(gw, X, Y), np.minimum(H, oz), H)
+        M = pl.get("matrix") or frame.axis_matrix(pl["axis"], tuple(pl["origin"]))
+        if abs(M[10]) > 0.5:                                   # a flat part (w along z): its underside is overhead
+            gw = translate(g, M[3], M[7])
+            H = np.where(contains_xy(gw, X, Y), np.minimum(H, M[11]), H)
             continue
         sm = -1.0 if pl.get("mirror") else 1.0                 # a standing plate: (u along it, w through it)
-        if pl.get("matrix"):
-            M = pl["matrix"]
-            A = np.array([[M[0], M[2]], [M[4], M[6]]])
-            uw = np.linalg.solve(A, np.stack([(X - M[3]).ravel(), (Y - M[7]).ravel()]))
-            u, w = uw[0].reshape(X.shape), uw[1].reshape(X.shape)
-            zv = lambda v: M[9] * v + M[11]
-        elif pl["axis"] == "x":
-            u, w = (X - ox) * sm, Y - oy
-            zv = lambda v: oz + v
-        else:
-            u, w = (Y - oy) * sm, X - ox
-            zv = lambda v: oz + v
+        A = np.array([[M[0], M[2]], [M[4], M[6]]])
+        uw = np.linalg.solve(A, np.stack([(X - M[3]).ravel(), (Y - M[7]).ravel()]))
+        u, w = uw[0].reshape(X.shape) * sm, uw[1].reshape(X.shape)
+        zv = lambda v, M=M: M[9] * v + M[11]
         band = (w >= 0) & (w <= t)
         if not band.any():
             continue
@@ -163,7 +156,9 @@ def data(p, v1: dict | None = None) -> dict | None:
     placed = []
     for pl in F1["placed"]:
         o = pl["origin"]
-        placed.append({**pl, "origin": [o[0] + dx, o[1] + dy, o[2]], "moves": []})
+        M = list(pl.get("matrix") or frame.axis_matrix(pl["axis"], tuple(o)))
+        M[3] += dx; M[7] += dy
+        placed.append({**pl, "origin": [o[0] + dx, o[1] + dy, o[2]], "matrix": [round(x, 5) for x in M], "moves": []})
     return {"cell": CELL, "x0": float(xs[0]) + L.cx, "y0": float(ys[0]) + L.cy, "n": len(xs), "diff": diff.ravel().tolist(),
             "more": int((diff > 5).sum()), "less": int((diff < -5).sum()),
             "v1": {"frame": {**F1, "placed": placed}, "boards": [shift(b) for b in v1["top"]["boards"]],

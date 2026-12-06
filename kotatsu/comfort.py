@@ -18,30 +18,23 @@ from . import frame, params
 def low_footprint(p, z: float, z_lo: float = -10.0):
     """Plan footprint (centred) of leg material between heights z_lo and z: the legs, mostly."""
     L, t = frame.layout(p), p.material.t_max
-    c = L.cx
     h = (L.t - t) / 2                                   # thickest stock, centred on the plate's plane
     out = []
     for pt in frame.parts(p):
         if pt.kind != "frame":
             continue
         for pl in pt.placements:
-            z0 = pl.matrix[11] if pl.axis == "m" else 0.0  # matrix-placed parts can start above the floor
+            M = pl.to_matrix()
+            z0 = M[11]                                  # part v = 0 sits at world z = M[11]
             low = pt.shape.intersection(box(-1e3, z_lo - z0, 1e4, z - z0))
             for g in getattr(low, "geoms", [low]):
                 if g.is_empty:
                     continue
                 u0, _, u1, _ = g.bounds
-                ox, oy, _ = pl.origin
                 a, b = (-u1, -u0) if pl.mirror_u else (u0, u1)
-                if pl.axis == "m":                      # a vertical plate placed by matrix (diagonal legs)
-                    M = pl.matrix
-                    pts = [(M[0] * uu + M[2] * ww + M[3] - L.cx, M[4] * uu + M[6] * ww + M[7] - L.cy)
-                           for uu, ww in ((u0, h), (u1, h), (u1, L.t - h), (u0, L.t - h))]
-                    out.append(Polygon(pts))
-                elif pl.axis == "x":
-                    out.append(box(ox + a - c, oy + h - c, ox + b - c, oy + L.t - h - c))
-                elif pl.axis == "y":
-                    out.append(box(ox + h - c, oy + a - c, ox + L.t - h - c, oy + b - c))
+                pts = [(M[0] * uu + M[2] * ww + M[3] - L.cx, M[4] * uu + M[6] * ww + M[7] - L.cy)
+                       for uu, ww in ((a, h), (b, h), (b, L.t - h), (a, L.t - h))]
+                out.append(Polygon(pts))
     return unary_union(out)
 
 

@@ -6,7 +6,9 @@ Every part is a flat 2-D shape in its own (u, v) plane, plus a placement:
   axis "x": plate in the x-z plane (u -> x, v -> z, thickness along y)
   axis "y": plate in the y-z plane (u -> y, v -> z, thickness along x)
   axis "z": plate in the x-y plane (u -> x, v -> y, thickness along z)
+  axis "m": general rigid placement given by a row-major 4x4 matrix (diagonal legs, crosspieces, wedges)
 origin = world position of local (0, 0, 0); the plate occupies [0, t] along its thickness axis.
+Placement.to_matrix() is the single definition of local (u, v, w) -> world for every axis.
 
 Heater cradle (v2): 2 on-edge cheeks the heater screws in between. The pair drops into a well in the deck's
 middle and an ear at each cheek end rests on the deck top, so gravity holds it up: no tabs, no wedges.
@@ -28,12 +30,37 @@ class DesignError(ValueError):
     """Raised when a parameter combination cannot form a valid table geometry."""
 
 
+def axis_matrix(axis: str, origin: tuple[float, float, float]) -> tuple[float, ...]:
+    """Row-major 4x4 transform from part-local (u, v, w = thickness) to world (x, y, z) for axis x/y/z."""
+    ox, oy, oz = origin
+    if axis == "x":
+        return (1.0, 0.0, 0.0, ox,  0.0, 0.0, 1.0, oy,  0.0, 1.0, 0.0, oz,  0.0, 0.0, 0.0, 1.0)
+    if axis == "y":
+        return (0.0, 0.0, 1.0, ox,  1.0, 0.0, 0.0, oy,  0.0, 1.0, 0.0, oz,  0.0, 0.0, 0.0, 1.0)
+    if axis == "z":
+        return (1.0, 0.0, 0.0, ox,  0.0, 1.0, 0.0, oy,  0.0, 0.0, 1.0, oz,  0.0, 0.0, 0.0, 1.0)
+    raise ValueError(f"unknown placement axis {axis!r}")
+
+
 @dataclass
 class Placement:
-    axis: str                       # "x" | "y" | "z"
+    axis: str                       # "x" | "y" | "z" | "m"
     origin: tuple[float, float, float]
-    mirror_u: bool = False          # informational: shape already mirrored for this placement
+    mirror_u: bool = False          # shape mirrored u -> -u before the placement transform
     matrix: tuple[float, ...] | None = None   # axis "m": row-major 4x4, part (u, v, w = thickness) -> world
+
+    def to_matrix(self) -> tuple[float, ...]:
+        """Single row-major 4x4 transform from part-local (u, v, w) to world (x, y, z)."""
+        return self.matrix if self.matrix is not None else axis_matrix(self.axis, self.origin)
+
+    def to_world(self, u: float, v: float, w: float = 0.0) -> tuple[float, float, float]:
+        """Map one part-local point (u, v, w) into world coordinates (applying mirror_u if set)."""
+        if self.mirror_u:
+            u = -u
+        M = self.to_matrix()
+        return (M[0] * u + M[1] * v + M[2] * w + M[3],
+                M[4] * u + M[5] * v + M[6] * w + M[7],
+                M[8] * u + M[9] * v + M[10] * w + M[11])
 
 
 @dataclass

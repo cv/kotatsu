@@ -65,7 +65,8 @@ def part_moves(p, pt, pl, c, k: int) -> list[dict]:
         return [move(CRADLE, (side * 80.0, 0, 0), stagger(k, 2, 0.7)), move(LOWER, (0, 0, cradle_lift(p)))]
     if pt.kind == "wedge":                       # slides in tip first (tip at u = 0, head at u = length)
         n, _ = yagura.wedge_dims(p)
-        ux, uy = (pl.matrix[0], pl.matrix[4]) if pl.axis == "m" else ((1, 0) if pl.axis == "x" else (0, 1))
+        M = pl.to_matrix()
+        ux, uy = M[0], M[4]
         d = n * 0.6 + t                          # starts mostly out of its hole, beside the tenon
         return [move(LEG_WEDGES, (ux * d, uy * d, 0), stagger(k, len(yagura.mortises(p))))]
     raise ValueError(f"no assembly moves for part kind {pt.kind!r}")

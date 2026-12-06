@@ -33,20 +33,11 @@ def frame_data(p) -> dict:
                       "kg": round(g.area / 1e6 * t / 1000 * kg_m3, 2),
                       "cut_m": round((g.exterior.length + sum(h.length for h in g.interiors)) / 1000, 2)})
         for k, pl in enumerate(pt.placements):
-            ox, oy, oz = pl.origin
-            sm = -1 if pl.mirror_u else 1
-            if pl.axis == "x":
-                c = (ox + sm * (x0 + x1) / 2, oy + t / 2, oz + (y0 + y1) / 2)
-            elif pl.axis == "y":
-                c = (ox + t / 2, oy + sm * (x0 + x1) / 2, oz + (y0 + y1) / 2)
-            elif pl.axis == "m":                         # a full matrix (the diagonal legs)
-                M, (u, v, w) = pl.matrix, ((x0 + x1) / 2, (y0 + y1) / 2, t / 2)
-                c = tuple(M[4 * i] * u + M[4 * i + 1] * v + M[4 * i + 2] * w + M[4 * i + 3] for i in range(3))
-            else:
-                c = ((x0 + x1) / 2, (y0 + y1) / 2, oz)
-            placed.append({"part": pt.name, "kind": pt.kind, "axis": pl.axis, "origin": [ox, oy, oz],
+            M = pl.to_matrix()
+            c = pl.to_world((x0 + x1) / 2, (y0 + y1) / 2, 0.0 if pl.axis == "z" else t / 2)
+            placed.append({"part": pt.name, "kind": pt.kind, "axis": pl.axis, "origin": list(pl.origin),
                            "mirror": pl.mirror_u, "moves": assembly.part_moves(p, pt, pl, c, k),
-                           **({"matrix": [round(x, 5) for x in pl.matrix]} if pl.matrix else {})})
+                           "matrix": [round(x, 5) for x in M]})
     size, centre = frame.heater_box(p)
     total_kg = sum(x["kg"] * x["qty"] for x in plist)
     return {"thickness": t, "height": L.H, "futon_gap": p.room.futon_gap, "parts": plist, "placed": placed,
