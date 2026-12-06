@@ -59,9 +59,7 @@ two heater cheeks (v1: hanging under the deck; v2: hanging in a well in the deck
 ## Things to watch
 - **Power.** 400 W was modest for my first 120 × 80 design. It's a better match for the 86 cm top. A thick
   futon, and a mat under it, help it warm up faster.
-- **Certification.** Neither listing mentions a cUL, cETL or CSA mark. When it arrives, look for one on the
-  rating label. If there isn't one, think about returning it within the 30 days, since it can matter for
-  home insurance.
+- **Certification.** Neither listing mentions a cUL, cETL or CSA mark. **TODO-verify:** look for one on the v1 unit's rating label (it can matter for home insurance).
 - **Airflow.** Don't block the fan or grille. Follow the clearances in its manual. They override anything in
   this design. v2 lets the futon lie on the heater's top, the face away from the grille (about 40 °C on high,
   below). I checked the placement against the manual, and it's fine (owner, 2026-11).
@@ -70,4 +68,4 @@ two heater cheeks (v1: hanging under the deck; v2: hanging in a well in the deck
 
 - **Top of the unit, on high: about 40 °C** (owner, 2026-11, on v1). That's the face v2 puts right under the
   futon (the heater's top sits 5 mm below the deck's top in its well, the cheeks rise 16 mm above the deck),
-  so it should be fine to cover, if the manual agrees (above).
+  and the manual allows it (above).

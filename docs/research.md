@@ -46,7 +46,8 @@ Sources: <https://www.umake.ca/co2-laser-cutting-engraving>, <https://www.umake.
 | 6.5 mm (1/4") | +0.45 / −0.55 |
 | 9 mm (3/8") | +0.45 / −0.65 |
 | 12 mm (1/2") | +0.55 / −0.75 |
-| 18 mm (3/4") | **+0.85 / −1.05** |
+| 15 mm (5/8", v2) | **+0.7 / −0.9** (interpolated, TODO-verify; Windsor B/B measures 15.0 ± 0.1) |
+| 18 mm (3/4", v1) | **+0.85 / −1.05** |
 
 North American "3/4"" plywood often measures about 23/32" (18.3 mm). uMake lists it as "19mm". So every
 joint has to work with anything from **17.0 to 18.9 mm**. That's why the design uses wedges and crush ribs
@@ -227,8 +228,7 @@ Only the top would come from Japan; the frame stays uMake birch (it's under the 
   Canada's limits; a padded box over 95 cm wouldn't go).
 - **Into Canada:** CPTPP should make Japanese wood duty-free (TODO-verify the HS code and origin statement);
   GST 5 %, BC PST 7 % if collected at the border, and Canada Post's handling fee (~$10).
-- **Total, the hinoki top delivered:** about ¥69,000 before import, **about CAD 660–705 landed**. The uMake order
-  without its top: about $271 (model), so the whole table ≈ CAD 965–1,010 against $368 all-birch.
+- **Total, the hinoki top delivered:** about ¥69,000 before import, **about CAD 660–705 landed**. (This show-top line was priced against v2's earlier "+"-leg table and then dropped; see `show-top-archive`.)
 
 ### Show-top materials on the corner posts (FEA, 2026-11; rough handbook strengths, TODO-verify)
 `fea.top_case`, worst everyday case vs the "adult sits hard on an edge" case, Tsai-Hill share of strength:
@@ -245,9 +245,7 @@ Only the top would come from Japan; the frame stays uMake birch (it's under the 
 | Limestone / travertine 20 mm (~7 MPa) | 35 | 38 % | 74 % |
 
 For wood the everyday loads govern, about as much as edge-sitting. Stone is brittle and natural stone has hidden
-flaws, so I'd keep its everyday use under about a third of its strength. The owner chose pale wood (2026-11), used
-carefully (no sitting, coasters): white oak or hard maple at 20 mm, hinoki at 25. Ash is held back until Canada's
-ash import rules (emerald ash borer, CFIA) are checked. Hinoki dents about three times as easily as oak.
+flaws, so I'd keep its everyday use under about a third of its strength. (Superseded: the owner dropped the show-top route and kept waxed birch from uMake; the quote pack is archived at `show-top-archive`.)
 
 ## uMake's finishing options (checked 2026-11)
 - **Instant quote, wood:** nothing beyond the 2-D CNC cut. The quote's "Additional Processes" menu offers
@@ -261,5 +259,4 @@ ash import rules (emerald ash borer, CFIA) are checked. Hinoki dents about three
 - **Engraving and pockets** can go in the same DXF, on lines of a different colour (umake.ca/cnc-routeur-quebec).
 - **Holding tabs** stay on every part (about 4.8 mm wide, half the thickness deep): sand them off.
 - So any finishing beyond the cut means a manual quote, which also breaks the "no extra processes from the shop"
-  rule in AGENTS.md. Finishing by hand stays the plan (PLAN.md: tabs, an undercut bevel under the top's edge, a
-  2-3 mm roundover, Osmo Polyx-Oil 3043).
+  rule in AGENTS.md. Finishing by hand stays the plan (docs/build.md: tabs, iron-on birch edge banding on the top, a 2–3 mm roundover on the legs, Osmo Polyx-Oil 3043).

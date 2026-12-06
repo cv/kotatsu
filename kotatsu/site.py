@@ -35,7 +35,7 @@ from .params import ROOT
 
 WEB = ROOT / "web"
 OUT = ROOT / "out" / "site"
-DOCS = ["PLAN.md", "docs/quote.md", "docs/heater.md", "docs/futon.md", "docs/research.md", "docs/fea.md", "AGENTS.md"]
+DOCS = ["PLAN.md", "docs/build.md", "docs/fea.md", "docs/quote.md", "docs/heater.md", "docs/futon.md", "docs/research.md", "AGENTS.md"]
 # out/fea.json and out/heights/index.json too: `make fea` and `make heights` rewrite them, and the site copies them at
 # build time (a stale copy misplaces the heat maps, or flags the height slider as stale)
 WATCH = ["params.toml", "kotatsu", "web", "docs", "PLAN.md", "AGENTS.md", "README.md", "out/fea.json", "out/heights/index.json"]

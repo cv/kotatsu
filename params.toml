@@ -2,8 +2,7 @@
 
 [material]
 name = "Baltic birch plywood, CNC routed"
-t_nominal = 15.0      # v2: 15 mm throughout (v1 was 18 mm, uMake's "19mm"). TODO-verify which uMake menu entry
-                      #   ("15mm" or "16mm") is 15 mm Baltic birch, and measure the sheet when it arrives
+t_nominal = 15.0      # v2: 15 mm throughout (uMake's "15mm" menu entry; v1 was 18 mm, "19mm"). TODO-verify real sheet thickness on arrival
 t_min = 14.1          # mill tolerance about -0.9: interpolated between 12 mm (-0.75) and 18 mm (-1.05), TODO-verify
 t_max = 15.7          # mill tolerance about +0.7: interpolated between 12 mm (+0.55) and 18 mm (+0.85), TODO-verify
 density_kg_m3 = 700
@@ -54,7 +53,7 @@ post_sweep_from = 0.0  # the post's outer edge sweeps in from this high up: from
                       #   the whole height of the leg, 14 mm in at the top; was from 240)
 corner_n = 4.0        # v2 (owner 2026-11): leg corners are squircles (geom.squircle_corners), this exponent
 foot_r = 12.0         # rounding of the plates' foot corners (v2: 12, was 6, to go with the squircle top)
-shoulder_r = 6.0      # ... and of their top corners: keep it small, the 12 mm inner shoulder bears on the deck
+shoulder_r = 6.0      # ... and of their top corners: keep it small, the 42 mm inner shoulder bears on the deck
 top_r = 3.0           # the post and tenon tops: the top rests on them, hidden under it (6 tried 2026-11: no visible gain, and the
                       # top's FEA turned jumpy: its few working pads shift)
 
@@ -82,7 +81,7 @@ ear_margin = 15.0     # ... and past the cheek ears (y)
 [yagura]              # leg <-> deck joints
 head_slot = 25.0      # the plate's round-bottomed slot, from the shoulders down: the crosspiece's whole height. Short,
                       #   so the haunch can stay high, over the thighs (legs-forward sitting needs room up to 275 mm).
-                      #   Leg FEA under the 200 N push: slot root 63 % (docs/fea.md; when it was tried: 36 mm deep 183 %,
+                      #   Leg FEA under the 200 N push: slot root 77 % at 388 mm (docs/fea.md; 36 mm deep 183 %,
                       #   dogbones instead of the round bottom 95 %)
 cross_w = 90.0        # crosspiece length, across the plate (the joint's base against twisting)
 cross_proud = 1.5     # v2 review: extra height for the round seat. At 14.1 mm a crosspiece sinks ~1 mm deeper
@@ -99,9 +98,9 @@ corner_posts = true   # each plate's outer end rises past the deck to the top as
                       # corners (deck corners cut away around them); pressed at the very edge, the loose top lifts at
                       # ~637 N vs ~280 N without (comfort.top_lift; 50 mm in from the edge it never does)
 leg_narrow = 56.0     # below the haunch the leg keeps this much width (owner 2026-11: 56, was 70, slimmer with the kick;
-                      #   the longer haunch below keeps the head slot's root at 63 % under the 200 N push: docs/fea.md)
-leg_haunch_top = 308.0  # the plate is full width from here up, past the head slot's bottom (~314): the slot never
-                      #   leaves a thin finger beside it ("+" legs: 320). Room between the legs 642 mm (comfort.legroom, up to
+                      #   the longer haunch below keeps the head slot's root at 77 % under the 200 N push: docs/fea.md)
+leg_haunch_top = 308.0  # the plate is full width from here up, past the head slot's bottom (~322): the slot never
+                      #   leaves a thin finger beside it. Room between the legs 664 mm (comfort.legroom, up to
                       #   275 mm: the 50 mm haunch below reaches into it; "+" legs: 638)
 leg_haunch_drop = 50.0  # ... and reaches the narrow line this much lower (owner 2026-11: 50, was 30: a gentler slope moves
                         #   the bend away from the slot root; 30 with the slim leg would be 106 %)

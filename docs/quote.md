@@ -68,8 +68,8 @@ bounding box instead fits all 10 lines within 2 % (the tiny wedge within 9 %), a
 **So a cut-out or window saves weight, never money.** It only adds cutting, about half the raw cost; one more metre
 of cutting costs about as much as 0.09 m² more bounding box.
 
-## EZCNC, for comparison (2026-11-09)
-EZCNC (Canada) has no 5/8" sheet, so this quote is for a 19 mm variant of the current design (the same 6 files
+## EZCNC, for comparison (2026-11-09, "+"-leg design of the time)
+EZCNC (Canada) has no 5/8" sheet, so this quote is for a 19 mm variant of the "+"-leg design of the time (the same 6 files
 regenerated for its 3/4" All-Birch, for the "+"-leg design of the time at 17.5–19.3 mm, not committed or tested; 14.4 kg). Saved as a project in the
 owner's EZCNC account (created 2026-11-09, login in 1Password); not ordered.
 

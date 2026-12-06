@@ -2,14 +2,13 @@
 
 A kotatsu needs a futon draped over the frame, with the top sitting on it. Round futons that ship to
 Canada at a fair price turned out to be hard to find, so I made the top an 86 × 86 cm square
-(October 2026). I went looking for square futons of 225 cm or more.
+(October 2026). I first looked for square futons of 225 cm or more, then found 205 cm is standard for an 86 cm top.
 
 ## What size?
 Sellers go by **futon = top + 110–130 cm** (BarklotJapan, Etsy). For an 86 cm top that's 196–216 cm, so
 205 × 205 is right. The 190 × 190 size is sold for 70–80 cm tops, and on this one it barely reaches the
 floor. I planned an 80 × 80 in (203 cm) futon; in the end an **oversized king quilt, 120 × 120 in (305 cm)**, went
-over v1 and works really well (owner 2026-11). With it go four 25 × 25 in square floor pillows, all on
-the 8 ft round rug. That's what the site's 3-D view shows. Draped over the frame, the futon covers about
+over v1 and works really well (owner 2026-11). The site's 3-D view shows it with the planned seating set below (one long shikibuton plus two square cushions) on an 8 ft round rug. Draped over the frame, the futon covers about
 147 cm of floor, which leaves a ring of rug about 49 cm wide.
 
 I found no 225 × 225 or larger square kotatsu futon that ships to Canada at a fair price:
@@ -30,7 +29,7 @@ The full list is in `docs/futons.toml` and on the site's "Futon & rug" tab.
 | **DIY: Douglas down-alternative duvet (full/queen) + a queen cover** | about 229 × 229 | **$139 + $45–80** | See below |
 
 ## The duvet option
-A queen duvet (about 88–90 × 90–92 in; TODO-verify Douglas's own size chart) in a 90 × 90 in cover comes
+A queen duvet (about 88–90 × 90–92 in; unused now that the king quilt works) in a 90 × 90 in cover comes
 out at about 229 cm. That's bigger than a 205 cm kotatsu futon, and cheaper too, at about $185–220 all in,
 with free shipping from Douglas. It works on a kotatsu, with a few things to know:
 - **Loft.** A bed duvet is puffier than a quilted kotatsu futon. The top rests on the corner posts *through*
@@ -50,13 +49,10 @@ heater's manual allows (owner 2026-11, `docs/heater.md`). Either way, don't tuck
 I'd like a matching set of cotton floor pieces, all of them seats: a long, narrow shikibuton that runs under the
 table between the legs and out from under the quilt on two sides, and two square cushions on the other two sides.
 The shikibuton also makes a nap mattress, with my legs under the heater.
-- **Shikibuton: 25 × 75 in (635 × 1905 mm), 4 in (102 mm) thick** (owner 2026-11, was 3½ in: with the table 15 mm
-  lower, a 4 in seat puts the elbows about 5 cm below the surface at a meal). The legs leave a clear gap of about
+- **Shikibuton: 25 × 75 in (635 × 1905 mm), 4 in (102 mm) thick** (at v1's 407 mm table height, a squashed 4 in cushion puts a 180 cm adult's elbows about 7 cm below the surface at a meal). The legs leave a clear gap of about
   710 mm between them at its height (the kicked feet splay out), so it clears them by about 39 mm on each side
   (`tests/test_room.py`). A twin shikibuton (38 in, 965 mm) won't fit.
 - **Cushions: 24 × 24 in (610 mm), the same 4 in thickness and fabric.** For typing I'll sit on my zaisu ("office mode"):
   from the floor the keyboard would be too high for my arms.
-- I've asked a Canadian maker about custom sizes (TODO-verify sizes, thickness and price). The 3-D view and the room
-  plan draw this set (`room.seats = "set"` in params.toml; `"zabuton"` draws the four square pillows instead).
-- Lying down under the table, keep your chest out from under the heater: on the 102 mm mattress there's about 19 cm
-  between it and the heater's underside (the 3-D view's napper has 78 mm of air above its legs). Legs and hips under, short naps, heater on low.
+- I've asked a Canadian maker about custom sizes (TODO-verify sizes, thickness and price). The 3-D view and the room plan draw this set.
+- Lying down under the table, keep your chest out from under the heater: on the 102 mm mattress there's about 20.5 cm between it and the heater's underside (307 mm heater underside at the 388 mm frame; the 3-D view's napper has 96 mm of air above its legs). Legs and hips under, short naps, heater on low.
