@@ -306,14 +306,26 @@ async function ensure3d() {
 }
 
 // ---------- docs ----------
+function docTitle(name, md) {
+  const m = (md || "").match(/^#\s+(.+)$/m);
+  return m ? m[1].trim() : name;
+}
+
 function renderDocs(d) {
   const names = Object.keys(d.docs);
   $("#doc-list").replaceChildren(...names.map((n) => {
-    const a = document.createElement("a"); a.href = "#docs"; a.textContent = n;
+    const a = document.createElement("a"); a.href = "#docs"; a.textContent = docTitle(n, d.docs[n]); a.title = n;
     a.className = n === state.doc ? "active" : ""; a.onclick = () => { state.doc = n; renderDocs(d); };
     return a;
   }));
-  $("#doc").innerHTML = marked.parse(d.docs[state.doc] || "");
+  const elDoc = $("#doc");
+  elDoc.innerHTML = marked.parse(d.docs[state.doc] || "");
+  elDoc.querySelectorAll("a[href]").forEach((a) => {       // turn relative doc links into tab switches instead of 404s
+    const href = a.getAttribute("href");
+    if (!href || /^(https?:|#|mailto:)/.test(href)) return;
+    const target = names.find((n) => n === href || n === "docs/" + href || n.endsWith("/" + href));
+    if (target) a.onclick = (e) => { e.preventDefault(); state.doc = target; renderDocs(d); elDoc.scrollTop = 0; };
+  });
 }
 
 // ---------- data + live reload ----------
