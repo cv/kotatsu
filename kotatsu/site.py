@@ -190,7 +190,7 @@ def story(text: str | None = None) -> list[dict]:
     return list(pages.values())
 
 
-_LOCAL_REF = re.compile(r'''((?:from|import\()\s*["']\./|(?:href|src)=["'])([\w./-]+\.(?:js|css))(["'])''')
+_LOCAL_REF = re.compile(r'''((?:from|import\s*\(?|new\s+URL\()\s*["']\./|(?:href|src)=["'])([\w./-]+\.(?:js|css))(["'])''')
 
 
 def copy_web() -> str:
@@ -235,7 +235,7 @@ def build(with_tests: bool = True, dev_mode: bool = False) -> None:
     fv = fea_view.load_cached()
     if fv is not None:
         (OUT / "fea.json").write_text(json.dumps(fv, separators=(",", ":")))
-        data["fea"] = {"built": fv["built"], "stale": fv["stale"], "cases": len(fv["cases"])}
+        data["fea"] = {"key": fv["key"], "built": fv["built"], "stale": fv["stale"], "cases": len(fv["cases"])}
     else:
         data["fea"] = None
     from . import heights                                # the height slider's variants: cached, refreshed by `make heights`

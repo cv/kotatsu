@@ -41,3 +41,16 @@ def test_pages_without_markers():
 def test_public_site_does_not_poll():
     js = (ROOT / "web" / "app.js").read_text()
     assert "if (state.data?.dev)" in js and "\npoll();" not in js
+
+
+def test_every_local_asset_ref_is_versioned_for_cdn():
+    for f in (ROOT / "web").iterdir():
+        if f.suffix not in (".js", ".html", ".css"):
+            continue
+        text = f.read_text()
+        for m in re.finditer(r"""["']\./([\w./-]+\.(?:js|css))["']""", text):
+            line = text[text.rfind("\n", 0, m.start()) + 1 : text.find("\n", m.end())]
+            assert site._LOCAL_REF.search(line), f"{f.name}: unversioned local ref: {line.strip()}"
+    assert "fea.json${q}" in (ROOT / "web" / "app.js").read_text()
+    v3 = (ROOT / "web" / "viewer3d.js").read_text()
+    assert "fea.json${q}" in v3 and "heights/${dz}.json${q}" in v3

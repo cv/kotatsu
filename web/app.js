@@ -201,7 +201,10 @@ function renderPartViewer(d, refit = false) {
 async function partFea(p, svg, top) {
   const sel = $("#sel-pfea"), leg = $("#pfea-legend");
   if (!state.data?.fea) { sel.parentElement.hidden = true; return; }
-  if (!state.fea && state.wantFea) state.fea = await (state.v3d?.feaLoad?.() ?? fetch("fea.json").then((r) => r.json()));
+  if (!state.fea && state.wantFea) {
+    const q = state.data.fea.key ? `?v=${state.data.fea.key}` : "";
+    state.fea = await (state.v3d?.feaLoad?.() ?? fetch(`fea.json${q}`).then((r) => r.json()));
+  }
   const cases = (state.fea?.cases || []).filter((c) => c.part === p.name);
   const want = sel.value;
   const opt = (value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; sel.appendChild(o); };

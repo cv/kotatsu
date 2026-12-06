@@ -177,7 +177,8 @@ export class Viewer3D {
     let v = this.variants[dz];
     if (!v) {
       this.readout.innerHTML = `frame ${dz > 0 ? "+" : ""}${dz} mm: loading…`;
-      try { v = this.variants[dz] = await (await fetch(`heights/${dz}.json`)).json(); }
+      const q = this.heightsInfo?.key ? `?v=${this.heightsInfo.key}` : "";
+      try { v = this.variants[dz] = await (await fetch(`heights/${dz}.json${q}`)).json(); }
       catch (e) { this.readout.innerHTML = `frame ${dz} mm: not built (run make heights)`; return; }
     }
     if (dz !== this.state.dz) return;                     // the slider moved on while it loaded
@@ -416,7 +417,8 @@ export class Viewer3D {
 
   async feaLoad() {
     if (this.fea) return this.fea;
-    const r = await fetch("fea.json", { cache: "no-store" });
+    const q = this.data?.fea?.key ? `?v=${this.data.fea.key}` : "";
+    const r = await fetch(`fea.json${q}`, { cache: "no-store" });
     this.fea = await r.json();
     const labels = ["off", ...this.fea.cases.map((c) => c.label)];
     this.feaCtl = this.feaCtl.options(labels).onChange(() => this.feaShow());
