@@ -150,7 +150,6 @@ export class Viewer3D {
           background: "rgba(253,251,248,0.92)", border: "1px solid #d8cfc2", borderRadius: "6px", font: "12px/1.45 system-ui, sans-serif", color: "#3a2a1a" });
         this.c.appendChild(this.readout);
         this.baseClear = T.clear; this.baseClips = T.clips;
-        this.showReadout(this.baseClear, 0, this.baseClips);
       }
       const R0 = T.room3d;
       if (R0?.scenes) {                                  // the table in use (kotatsu/scenes.py)
@@ -158,6 +157,7 @@ export class Viewer3D {
         this.gui.add(this.state, "scene", R0.scene_order).name("scene").onChange(() => { this.state.showAmbiance = true; this.gui.controllersRecursive().forEach((c) => c.updateDisplay()); this.place(); if (this.lastReadout) this.showReadout(...this.lastReadout); });
       }
       this.gui.add(this.state, "light", Object.keys(LIGHT)).name("light").onChange(() => this.applyLight());
+      if (this.baseClear) this.showReadout(this.baseClear, 0, this.baseClips);
       if (data.fea) this.feaGui(data.fea);
     }
     this.build();
