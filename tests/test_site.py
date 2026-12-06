@@ -12,8 +12,8 @@ def test_story_pages():
     assert [p["id"] for p in pages] == ["overview", "design", "build", "v2", "make"]
     assert all(p["title"] and p["md"].strip() for p in pages)
     home = pages[0]["md"]
-    assert "## The rules" in home and "## Where it stands" in home      # home collects two stretches
-    assert home.index("## The rules") < home.index("## Where it stands")
+    assert "## Where it stands" in home and "## The rules" in home
+    assert home.index("## Where it stands") < home.index("## The rules")
     for p in pages:
         assert "<!--" not in p["md"], f"a marker leaked into page {p['id']}"
         assert "](docs/img/" not in p["md"]
