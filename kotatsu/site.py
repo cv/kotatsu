@@ -27,6 +27,8 @@ import subprocess
 import threading
 import time
 import tomllib
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from shapely.geometry import Polygon
 
@@ -153,11 +155,35 @@ def git_rev() -> str:
 
 
 def run_tests() -> dict:
-    r = subprocess.run(["uv", "run", "pytest", "-q", "--tb=line", "-p", "no:cacheprovider"],
+    r = subprocess.run(["uv", "run", "pytest", "-q", "-n", "auto", "--tb=line", "-p", "no:cacheprovider"],
                        cwd=ROOT, capture_output=True, text=True)
     lines = [l for l in r.stdout.strip().splitlines() if l.strip()]
     return {"ok": r.returncode == 0, "summary": lines[-1] if lines else "", "failures":
             [l for l in lines if "Error" in l or "FAILED" in l][:20]}
+
+
+def read_junit(path: Path) -> dict:
+    """Read a pytest --junitxml report into the same {ok, summary, failures} dict as run_tests()."""
+    root = ET.parse(path).getroot()
+    suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
+    tests = sum(int(x.attrib.get("tests", 0)) for x in suites)
+    fails = sum(int(x.attrib.get("failures", 0)) + int(x.attrib.get("errors", 0)) for x in suites)
+    skipped = sum(int(x.attrib.get("skipped", 0)) for x in suites)
+    passed = tests - fails - skipped
+    sec = sum(float(x.attrib.get("time", 0.0)) for x in suites)
+    bad = []
+    for tc in root.iter("testcase"):
+        el = tc.find("failure")
+        if el is None:
+            el = tc.find("error")
+        if el is not None:
+            bad.append(f"FAILED {tc.attrib.get('classname', '')}::{tc.attrib.get('name', '')}: {el.attrib.get('message', '')}"[:180])
+    parts = [f"{passed} passed"]
+    if fails:
+        parts.insert(0, f"{fails} failed")
+    if skipped:
+        parts.append(f"{skipped} skipped")
+    return {"ok": fails == 0, "summary": f"{', '.join(parts)} in {sec:.2f}s", "failures": bad[:20]}
 
 
 _PAGE = re.compile(r"^<!-- page: ([a-z0-9-]+)(?: (.+?))? -->[ \t]*$", re.M)
@@ -212,7 +238,7 @@ def copy_web() -> str:
     return v
 
 
-def build(with_tests: bool = True, dev_mode: bool = False) -> None:
+def build(with_tests: bool = True, dev_mode: bool = False, tests_from: Path | None = None) -> None:
     p = params.load()
     with open(ROOT / "params.toml", "rb") as f:
         raw = tomllib.load(f)
@@ -226,7 +252,7 @@ def build(with_tests: bool = True, dev_mode: bool = False) -> None:
         "tables": tables_data(p),
         "room": room.room_data(p),
         "sheets": sheets_data(p),
-        "tests": run_tests() if with_tests else None,
+        "tests": read_junit(tests_from) if tests_from is not None else (run_tests() if with_tests else None),
         "docs": {d: (ROOT / d).read_text() for d in DOCS if (ROOT / d).exists()},
     }
     OUT.mkdir(parents=True, exist_ok=True)
@@ -281,7 +307,7 @@ def _lan_ip() -> str:
 
 
 def dev(port: int, host: str = "0.0.0.0") -> None:
-    build(dev_mode=True)
+    build(with_tests=False, dev_mode=True)
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):  # no access log spam
             pass
@@ -302,7 +328,7 @@ def dev(port: int, host: str = "0.0.0.0") -> None:
         if m != last:
             last = m
             # fresh interpreter per build, so edits to any module (incl. this one) take effect
-            res = subprocess.run([sys.executable, "-m", "kotatsu.site", "--dev-mode"], cwd=ROOT)
+            res = subprocess.run([sys.executable, "-m", "kotatsu.site", "--no-tests", "--dev-mode"], cwd=ROOT)
             if res.returncode:
                 print(f"[site] build failed (exit {res.returncode}); still serving the last good build")
 
@@ -313,6 +339,7 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--host", default="0.0.0.0", help="bind address (0.0.0.0 = reachable from the LAN, e.g. a phone)")
     ap.add_argument("--no-tests", action="store_true")
+    ap.add_argument("--tests-from", type=Path, default=None, help="read test results from a pytest JUnit XML report")
     ap.add_argument("--dev-mode", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
-    dev(a.port, a.host) if a.dev else build(with_tests=not a.no_tests, dev_mode=a.dev_mode)
+    dev(a.port, a.host) if a.dev else build(with_tests=not a.no_tests, dev_mode=a.dev_mode, tests_from=a.tests_from)

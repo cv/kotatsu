@@ -23,6 +23,10 @@ jobs:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v10.3.0   # setup-uv publishes no moving major tag
       - run: uv sync --locked
+      - name: Tests (fail fast before building FEA and height variants)
+        run: |
+          mkdir -p out
+          uv run pytest -q -n auto --junitxml=out/junit.xml
       - name: Cut files (DXF) and layouts
         run: uv run python -m kotatsu.build
       - name: FEA heat maps for the 3-D view (about a minute)
@@ -34,11 +38,8 @@ jobs:
           key: heights-${{ hashFiles('params.toml', 'kotatsu/**/*.py') }}
       - name: Height slider variants (101 tables, about 10 minutes when not cached)
         run: uv run python -m kotatsu.heights --if-stale
-      - name: Site (runs the tests too; the results show on the page)
-        run: uv run python -m kotatsu.site
-      - name: Stop here if a test failed (never publish cut files from a red build, owner 2026-11)
-        run: |
-          uv run python -c "import json, sys; t = json.load(open('out/site/data.json'))['tests']; print(t['summary']); sys.exit(0 if t['ok'] else 1)"
+      - name: Site (reuses the JUnit test report from above)
+        run: uv run python -m kotatsu.site --tests-from out/junit.xml
       - name: Add the DXFs and an index
         run: |
           mkdir -p out/site/dxf

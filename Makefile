@@ -2,7 +2,8 @@
 UV ?= uv
 PORT ?= 8765
 
-all: test dxf fea heights site
+all: test dxf fea heights
+	$(UV) run python -m kotatsu.site --tests-from out/junit.xml
 
 sync:
 	$(UV) sync
@@ -11,7 +12,8 @@ dxf preview:
 	$(UV) run python -m kotatsu.build
 
 test:
-	$(UV) run pytest -q
+	mkdir -p out
+	$(UV) run pytest -q -n auto --junitxml=out/junit.xml
 
 test-fast:       ## quick check: skips FEA and slider-end builds, runs in parallel
 	$(UV) run pytest -q -m "not slow" -n auto
