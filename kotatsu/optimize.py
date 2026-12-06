@@ -87,7 +87,7 @@ def cheap(knobs: dict[str, float]) -> dict:
         if c["legroom"] < p.comfort.legroom_min:
             why.append("too little room between the legs")
         r.update(ok=not why, why="; ".join(why))
-    except Exception as ex:                    # a knob combination that breaks the geometry
+    except (frame.DesignError, ValueError) as ex:  # a knob combination that breaks the geometry
         r.update(ok=False, why=f"geometry: {str(ex)[:90]}")
     return r
 

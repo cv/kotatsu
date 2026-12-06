@@ -212,6 +212,8 @@ def leg_outline(p) -> Polygon:
     Y, F, L = p.yagura, p.frame, fr.layout(p)
     wt, zs = F.leg_width, L.z_deck_bot
     wn, zt, ztp = Y.leg_narrow, Y.leg_haunch_top, Y.leg_taper_top
+    if zs <= Y.head_slot + 5 or zt - Y.leg_haunch_drop <= 0 or zt > zs or ztp < 0:
+        raise fr.DesignError(f"leg curves don't fit below the deck (zs={zs:.1f}, haunch_top={zt:.1f}, taper_top={ztp:.1f})")
     wf = foot_w(p)
     if wf < wn:                      # full width down to leg_taper_top, then a soft taper to the foot
         g = Polygon([(0, 0), (wf, 0), (wn, ztp), (wn, zt - Y.leg_haunch_drop), (wt, zt), (wt, zs), (0, zs)])
@@ -235,7 +237,7 @@ def corners(p) -> list[tuple[int, int, tuple[float, float], tuple[float, float],
     along its diagonal inwards, n = d turned +90 degrees (across the plate)."""
     L = fr.layout(p)
     if abs(L.Lf - L.Wf) > 1e-6:
-        raise ValueError("diagonal legs need a square frame")
+        raise fr.DesignError("diagonal legs need a square frame")
     k = 1 / math.sqrt(2)
     out = []
     for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
@@ -336,7 +338,7 @@ def deck(p) -> Polygon:
     the posts, with the 4 mortises and the well."""
     D, r = p.deck, fr._rd(p)
     if D.edge_r >= D.arm_w / 2:
-        raise ValueError("[deck] edge_r must stay under arm_w / 2, or the rounding eats the arms")
+        raise fr.DesignError("[deck] edge_r must stay under arm_w / 2, or the rounding eats the arms")
     core = geom.closing(unary_union([ring(p)] + arms(p)), D.fillet_r)
     local = []                                         # owner 2026-11: each pad flares out of its own arm like a trumpet,
     for (*_, C, d, n), pad, arm in zip(corners(p), pads(p), arms(p)):   # a long fillet between the two only

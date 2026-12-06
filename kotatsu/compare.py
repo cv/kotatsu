@@ -10,6 +10,8 @@ difference as a red/green map on the floor; it computes nothing itself.
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -44,17 +46,24 @@ def v1_export() -> dict:
     cache = out / f"export-{rev[:12]}.json"
     if cache.exists():
         return json.loads(cache.read_text())
-    src = out / "src"
-    subprocess.run(["rm", "-rf", str(src)], check=True)
-    src.mkdir(parents=True)
-    arc = subprocess.run(["git", "archive", TAG], cwd=ROOT, capture_output=True, check=True).stdout
-    subprocess.run(["tar", "-x", "-C", str(src)], input=arc, check=True)
-    r = subprocess.run([sys.executable, "-c", _EXPORT], cwd=src, capture_output=True, text=True)
-    if r.returncode:
-        raise RuntimeError("v1 export failed: " + r.stderr[-800:])
-    data = json.loads(r.stdout.strip().splitlines()[-1])
-    cache.write_text(json.dumps(data))
-    return data
+    out.mkdir(parents=True, exist_ok=True)
+    pid = os.getpid()
+    src = out / f".src-{pid}"
+    shutil.rmtree(src, ignore_errors=True)
+    src.mkdir(parents=True, exist_ok=True)
+    try:
+        arc = subprocess.run(["git", "archive", TAG], cwd=ROOT, capture_output=True, check=True).stdout
+        subprocess.run(["tar", "-x", "-C", str(src)], input=arc, check=True)
+        r = subprocess.run([sys.executable, "-c", _EXPORT], cwd=src, capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError("v1 export failed: " + r.stderr[-800:])
+        data = json.loads(r.stdout.strip().splitlines()[-1])
+        tmp = out / f".export-{rev[:12]}-{pid}.tmp"
+        tmp.write_text(json.dumps(data))
+        os.replace(tmp, cache)
+        return data
+    finally:
+        shutil.rmtree(src, ignore_errors=True)
 
 
 def _poly(r) -> Polygon:
@@ -114,15 +123,18 @@ def clear_height(export: dict, cx: float, cy: float, xs: np.ndarray, ys: np.ndar
     return H
 
 
-def data(p) -> dict | None:
+def data(p, v1: dict | None = None) -> dict | None:
     """The comparison for the page: v1's export (moved onto v2's centre) and the clear-height difference map; None
     if the v1 tag isn't in this checkout (a shallow clone)."""
     from . import frame, site, top
-    try:
-        v1 = v1_export()
-    except subprocess.CalledProcessError:
-        print(f"[compare] no {TAG} tag here: the 3-D view's v1 comparison is skipped")
-        return None
+    if v1 is None:
+        try:
+            v1 = v1_export()
+        except subprocess.CalledProcessError:
+            print(f"[compare] no {TAG} tag here: the 3-D view's v1 comparison is skipped")
+            return None
+    else:
+        v1 = {**v1}
     v1["frame"] = {**v1["frame"], "futon_gap": p.room.futon_gap}   # the same quilt under both tops (owner: ~4 mm pinched)
     L = frame.layout(p)
     v2 = {"frame": site.frame_data(p), "top": {"boards": [site.rings(b) for b in top.build(p).boards]}}

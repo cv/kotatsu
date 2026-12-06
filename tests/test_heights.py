@@ -44,3 +44,11 @@ def test_the_cache_key_skips_only_modules_the_variants_never_use():
     src = inspect.getsource(site.frame_data) + inspect.getsource(site.rings)
     for name in re.findall(r"\b([a-z_]+)\.[a-z_]+\(", src):
         assert f"{name}.py" not in heights.SKIP, f"site.frame_data uses {name}.py, which the key skips"
+
+
+def test_non_design_bugs_are_not_swallowed(monkeypatch):
+    import pytest
+    from kotatsu import site
+    monkeypatch.setattr(site, "frame_data", lambda q: (_ for _ in ()).throw(KeyError("boom")))
+    with pytest.raises(KeyError, match="boom"):
+        heights.export(P, 0)

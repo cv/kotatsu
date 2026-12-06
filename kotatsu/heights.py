@@ -53,29 +53,29 @@ def clearances(q) -> dict:
 
 def clips(q) -> dict:
     """Per scene, where bodies pass into the table or each other at this height (kotatsu/clipping.py), worst first."""
-    from . import clipping
+    from . import clipping, frame
     try:
         res = clipping.overlaps(q)
-    except Exception as e:                                  # a scene that can't be posed at this height
-        return {"*": [[0, f"the scenes can't be posed ({type(e).__name__})", ""]]}
+    except frame.DesignError as e:                          # a scene that can't be posed at this height
+        return {"*": [[0, f"the scenes can't be posed ({e})", ""]]}
     return {name: [[d, a, b] for d, a, b in v if d > 3.0][:4] for name, v in res.items()}
 
 
-def export(p, dz: float) -> dict:
-    from . import compare, room, site, top
+def export(p, dz: float, v1: dict | None = None) -> dict:
+    from . import compare, frame, room, site, top
     q = variant(p, dz)
     try:
         fd = site.frame_data(q)
         data = {"dz": dz, "frame": fd, "top": {"length": q.top.length, "width": q.top.width,
                                                 "boards": [site.rings(b) for b in top.build(q).boards]},
                 "room3d": room.room3d(q, n=41), "clear": clearances(q), "clips": clips(q)}
-        cmp = compare.data(q)
+        cmp = compare.data(q, v1=v1)
         if cmp:
             data["compare"] = {k: v for k, v in cmp.items() if k != "v1"}
         return slim(p, data)
-    except Exception as e:                                  # too short (or too tall) for the generator
+    except frame.DesignError as e:                          # impossible geometry at this height
         why = "too low: the heater, deck and leg joints no longer fit above the floor" if dz < 0 else "too tall for the generator"
-        return {"dz": dz, "error": f"{why} ({type(e).__name__}: {e})"[:300]}
+        return {"dz": dz, "error": f"{why} ({e})"[:300]}
 
 
 def _ints(o):
@@ -150,6 +150,11 @@ def build_all(if_stale: bool = False) -> dict:
         print("[heights] up to date")
         return json.loads(idx.read_text())
     OUT.mkdir(parents=True, exist_ok=True)
+    from . import compare
+    try:
+        compare.v1_export()                                 # warm once before workers start (avoid racing on out/v1)
+    except Exception:
+        pass
     ok, bad = [], {}
     with ProcessPoolExecutor() as ex:
         for dz, d in ex.map(_one, offsets()):

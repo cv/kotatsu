@@ -22,6 +22,10 @@ from shapely.ops import unary_union
 
 
 
+class DesignError(ValueError):
+    """Raised when a parameter combination cannot form a valid table geometry."""
+
+
 @dataclass
 class Placement:
     axis: str                       # "x" | "y" | "z"
@@ -84,8 +88,11 @@ def layout(p) -> Layout:
     O = F.overhang
     Lf, Wf = p.top.length - 2 * O, p.top.width - 2 * O
     zt = F.height - p.deck.drop
+    zb = zt - M.t_nominal
+    if Lf <= 0 or Wf <= 0 or zb <= 0:
+        raise DesignError(f"impossible frame dimensions (Lf={Lf:.1f}, Wf={Wf:.1f}, deck underside={zb:.1f})")
     return Layout(t=M.t_nominal, t_min=M.t_min, t_max=M.t_max, H=F.height, O=O, Lf=Lf, Wf=Wf,
-                  z_deck_bot=zt - M.t_nominal, z_deck_top=zt, cx=p.top.length / 2, cy=p.top.width / 2)
+                  z_deck_bot=zb, z_deck_top=zt, cx=p.top.length / 2, cy=p.top.width / 2)
 
 
 def slot_w(p) -> float:
@@ -142,8 +149,10 @@ def cheek_z(p) -> tuple[float, float]:
     zb = max(zb, hz + sz / 2 - h.screw_from_top - C.below_screw)
     zb = min(zb, L.z_deck_bot - 2.0)
     zt = L.z_deck_top + C.ear_h
+    if zb <= 0:
+        raise DesignError(f"cheeks reach below the floor (z_bottom={zb:.1f})")
     if zt < hz + sz / 2:
-        raise ValueError("[cheek] ear_h must reach the heater top ([heater] top_rise)")
+        raise DesignError("[cheek] ear_h must reach the heater top ([heater] top_rise)")
     return zb, zt
 
 
