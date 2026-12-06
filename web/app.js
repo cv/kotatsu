@@ -337,6 +337,7 @@ async function poll() {
   try {
     const d = await load();
     if (d.generated !== state.data?.generated) renderAll(d);
+    if (!d.dev) return;
   } catch { /* server restarting */ }
   setTimeout(poll, 1500);
 }
@@ -354,4 +355,4 @@ addEventListener("keydown", (e) => {
 window.kotatsu = state; // debug handle (console / screenshots)
 renderAll(await load());
 showTab(location.hash.slice(1) || "overview");
-poll();
+if (state.data?.dev) setTimeout(poll, 1500);

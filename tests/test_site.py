@@ -36,3 +36,8 @@ def test_story_images_exist_and_have_alt_text():
 def test_pages_without_markers():
     pages = site.story("<!-- story -->\nhello ![a](docs/img/x.png)\n<!-- /story -->")
     assert pages == [{"id": "overview", "title": "Overview", "md": "\nhello ![a](img/x.png)\n"}]
+
+
+def test_public_site_does_not_poll():
+    js = (ROOT / "web" / "app.js").read_text()
+    assert "if (state.data?.dev)" in js and "\npoll();" not in js

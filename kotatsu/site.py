@@ -212,12 +212,13 @@ def copy_web() -> str:
     return v
 
 
-def build(with_tests: bool = True) -> None:
+def build(with_tests: bool = True, dev_mode: bool = False) -> None:
     p = params.load()
     with open(ROOT / "params.toml", "rb") as f:
         raw = tomllib.load(f)
     data = {
         "generated": dt.datetime.now().isoformat(timespec="seconds"),
+        "dev": dev_mode,
         "git": git_rev(),
         "pages": story(),
         "params": raw,
@@ -280,7 +281,7 @@ def _lan_ip() -> str:
 
 
 def dev(port: int, host: str = "0.0.0.0") -> None:
-    build()
+    build(dev_mode=True)
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):  # no access log spam
             pass
@@ -301,7 +302,7 @@ def dev(port: int, host: str = "0.0.0.0") -> None:
         if m != last:
             last = m
             # fresh interpreter per build, so edits to any module (incl. this one) take effect
-            res = subprocess.run([sys.executable, "-m", "kotatsu.site"], cwd=ROOT)
+            res = subprocess.run([sys.executable, "-m", "kotatsu.site", "--dev-mode"], cwd=ROOT)
             if res.returncode:
                 print(f"[site] build failed (exit {res.returncode}); still serving the last good build")
 
@@ -312,5 +313,6 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--host", default="0.0.0.0", help="bind address (0.0.0.0 = reachable from the LAN, e.g. a phone)")
     ap.add_argument("--no-tests", action="store_true")
+    ap.add_argument("--dev-mode", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
-    dev(a.port, a.host) if a.dev else build(with_tests=not a.no_tests)
+    dev(a.port, a.host) if a.dev else build(with_tests=not a.no_tests, dev_mode=a.dev_mode)
