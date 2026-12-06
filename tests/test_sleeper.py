@@ -3,14 +3,9 @@ clear of the heater, the deck, the top and the table's legs."""
 import math
 
 import pytest
-from shapely.affinity import translate
-from shapely.geometry import Point, box
+from shapely.geometry import Point
 
-from kotatsu import comfort, frame, params, room, sleeper, yagura
-
-P = params.tables(params.load())[0]
-pytestmark = pytest.mark.skipif(P.room.seats != "set", reason="the napper lies on the seating set's shikibuton")
-R = sleeper.pose(P)
+from kotatsu import comfort, frame, room
 
 
 def samples(q, n=12):
@@ -28,22 +23,19 @@ def samples(q, n=12):
             yield x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw), z, 0.0, rz
 
 
-def test_the_body_weighs_what_it_should():
-    assert R["volume_l"] * 1.01 == pytest.approx(P.sleeper.mass, rel=0.03)
-    xs = [v for q in R["parts"] for x, _, _, rp, _ in samples(q) for v in (x - rp, x + rp)]
+def test_the_body_weighs_what_it_should(P, SLEEPER):
+    assert SLEEPER["volume_l"] * 1.01 == pytest.approx(P.sleeper.mass, rel=0.03)
+    xs = [v for q in SLEEPER["parts"] for x, _, _, rp, _ in samples(q) for v in (x - rp, x + rp)]
     assert 1.0 * P.sleeper.height < max(xs) - min(xs) < 1.15 * P.sleeper.height   # head to pointed toes
 
 
-def test_air_above_the_body_and_clear_of_the_legs():
-    L = frame.layout(P)
-    (hx, hy, hz), (cx, cy, cz) = frame.heater_box(P)
-    heater = box(cx - L.cx - hx / 2, cy - L.cy - hy / 2, cx - L.cx + hx / 2, cy - L.cy + hy / 2)
-    deck = translate(yagura.deck(P), -L.cx, -L.cy)
-    for q in R["parts"]:
+def test_air_above_the_body_and_clear_of_the_legs(P, L, SLEEPER, SCENE_SOLIDS):
+    heater, heater_bot, deck = SCENE_SOLIDS
+    for q in SLEEPER["parts"]:
         for x, y, z, rp, rz in samples(q):
             top, at = z + rz, Point(x, y)
             if heater.distance(at) < rp:
-                assert cz - hz / 2 - top >= 60, "the heater"
+                assert heater_bot - top >= 60, "the heater"
             if deck.distance(at) < rp:
                 assert L.z_deck_bot - top >= 40, "the deck"
             if abs(x) < P.top.length / 2 and abs(y) < P.top.width / 2:
@@ -51,11 +43,11 @@ def test_air_above_the_body_and_clear_of_the_legs():
             assert comfort.low_footprint(P, top, 0.0).distance(at) - rp >= 30, "a table leg"
 
 
-def test_the_hips_stay_out_from_under_the_heater_and_the_head_lies_on_the_mattress():
+def test_the_hips_stay_out_from_under_the_heater_and_the_head_lies_on_the_mattress(P, SLEEPER):
     (hx, _, _), _ = frame.heater_box(P)
-    pelvis = R["parts"][0]
+    pelvis = SLEEPER["parts"][0]
     assert pelvis["c"][0] + pelvis["r"][0] < -hx / 2                    # the hips are outside the heater
     (sh,) = [s for s in room.seats(P) if s["kind"] == "shikibuton"]
-    end = sh["center"][0] + R["slide"] - sh["size"][0] / 2
-    heads = [q for q in R["parts"] if q["mat"] in ("skin", "head") and q["kind"] == "ellipsoid"]
+    end = sh["center"][0] + SLEEPER["slide"] - sh["size"][0] / 2
+    heads = [q for q in SLEEPER["parts"] if q["mat"] in ("skin", "head") and q["kind"] == "ellipsoid"]
     assert all(q["c"][0] - max(q["r"]) > end for q in heads), "the head and hands lie on the slid mattress"

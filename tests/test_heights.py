@@ -1,4 +1,6 @@
 """The 3-D view's height slider (kotatsu/heights.py)."""
+import pytest
+
 from kotatsu import frame, heights, params
 
 P = params.tables(params.load())[0]
@@ -16,6 +18,7 @@ def test_the_slider_covers_its_span_in_millimetres():
     assert o[0] == -heights.SPAN and o[-1] == heights.SPAN and 0 in o and heights.STEP == 1
 
 
+@pytest.mark.slow
 def test_both_ends_of_the_slider_build_and_far_beyond_is_reported():
     for dz in (-heights.SPAN, heights.SPAN):
         d = heights.export(P, dz)

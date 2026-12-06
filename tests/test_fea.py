@@ -5,6 +5,8 @@ from shapely.geometry import Point, box
 
 from kotatsu import fea, params
 
+pytestmark = pytest.mark.slow
+
 
 @pytest.fixture(scope="module")
 def p():

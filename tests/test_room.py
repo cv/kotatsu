@@ -3,15 +3,11 @@ import math
 
 import pytest
 
-from kotatsu import frame, params, room
+from kotatsu import frame, room
 
 
-def P():
-    return params.tables(params.load())[0]
-
-
-def test_drape_uses_the_whole_cloth_and_reaches_the_floor():
-    p = P()
+def test_drape_uses_the_whole_cloth_and_reaches_the_floor(P):
+    p = P
     at, rho_floor, rho_out = room.drape_profile(p, p.room.futon_d)
     half = p.room.futon_d / 2
     pts = [at(half * k / 400) for k in range(401)]
@@ -22,9 +18,8 @@ def test_drape_uses_the_whole_cloth_and_reaches_the_floor():
     assert all(b[0] >= a[0] - 1e-6 for a, b in zip(pts, pts[1:]))   # it only ever moves outward
 
 
-def test_room3d_layers():
-    p = P()
-    d = room.room3d(p)
+def test_room3d_layers(P, ROOM3D):
+    p, d = P, ROOM3D
     n = d["futon"]["n"]
     assert len(d["futon"]["pts"]) == 3 * n * n
     zs = d["futon"]["pts"][2::3]
@@ -42,9 +37,8 @@ def test_room3d_layers():
         assert sorted((w, dd)) == sorted(want)
 
 
-def test_pillows_fit_inside_the_rug_and_tuck_under_the_futon():
-    p = P()
-    d = room.room3d(p)
+def test_pillows_fit_inside_the_rug_and_tuck_under_the_futon(P, ROOM3D):
+    p, d = P, ROOM3D
     L = frame.layout(p)
     rim = p.room.rug_d / 2 - p.room.rug_margin
     rho_out = room.footprint_d(p, p.room.futon_d) / 2
@@ -59,12 +53,12 @@ def test_pillows_fit_inside_the_rug_and_tuck_under_the_futon():
         assert rho_out - inner >= p.room.zabuton_tuck - 1e-6     # at least the minimum tuck under the futon
 
 
-def test_room_plan_draws_the_current_frame():
+def test_room_plan_draws_the_current_frame(P, ROOM3D):
     """The Futon & rug page draws the deck and the four (kicked) legs from Python and looks up every futon size it
     offers in room.footprint_d (the page computes nothing); the floor pillows stay clear of the legs' feet."""
     from shapely.geometry import Polygon, box
     from kotatsu import comfort, yagura
-    p = P()
+    p = P
     d = room.room_data(p)
     rings = d["frame_plan"]
     assert len(rings) == 1 + len(yagura.corners(p))
@@ -73,19 +67,19 @@ def test_room_plan_draws_the_current_frame():
     assert d["spread_d"] in sizes and all(f == round(room.footprint_d(p, s)) for s, f in sizes.items())
     L = frame.layout(p)
     legs = comfort.low_footprint(p, L.H + 1)
-    for s in room.room3d(p)["seats"]:
+    for s in ROOM3D["seats"]:
         if s["kind"] == "shikibuton":                        # under the table by design: see the test below
             continue
         (x, y, _), (w, dd, _) = s["center"], s["size"]
         assert box(x - L.cx - w / 2, y - L.cy - dd / 2, x - L.cx + w / 2, y - L.cy + dd / 2).distance(legs) > 0
 
 
-def test_the_shikibuton_slides_between_the_legs():
+def test_the_shikibuton_slides_between_the_legs(P):
     """The set's long mattress (room.seats = "set") passes under the table between two legs on each side, with at
     least 20 mm to spare at every height up to its top (the kicked feet splay out, so the tightest is at the top)."""
     from shapely.geometry import box
     from kotatsu import comfort
-    p = P()
+    p = P
     if p.room.seats != "set":
         pytest.skip("the four-pillow layout")
     (s,) = [x for x in room.seats(p) if x["kind"] == "shikibuton"]

@@ -1,24 +1,20 @@
 """The 3-D view's v1 comparison (kotatsu/compare.py): v1 rebuilt from its own tag, and the clear-height map."""
 import numpy as np
-import pytest
 
-from kotatsu import compare, frame, params
-
-P = params.tables(params.load())[0]
-D = compare.data(P)
-pytestmark = pytest.mark.skipif(D is None, reason="no v1-ordered tag in this checkout")
+from kotatsu import frame
 
 
-def test_v1_is_v1():
+def test_v1_is_v1(V1_CMP):
     """The ghost is the ordered v1: '+' legs (plates A and B), an H deck, 18 mm stock, the frame 385 mm tall."""
-    F1 = D["v1"]["frame"]
+    F1 = V1_CMP["v1"]["frame"]
     names = {p["name"] for p in F1["parts"]}
     assert {"leg plate A", "leg plate B", "deck"} <= names
     assert F1["height"] == 385.0 and F1["thickness"] == 18.0
 
 
-def test_the_map_reads_the_heights():
+def test_the_map_reads_the_heights(P, V1_CMP):
     """Under the top, away from legs, deck and heater, the difference is just the two tops' undersides."""
+    D = V1_CMP
     L = frame.layout(P)
     n, c = D["n"], D["cell"]
     M = np.array(D["diff"]).reshape(n, n)

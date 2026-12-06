@@ -1,4 +1,4 @@
-.PHONY: all dxf preview test fea heights site dev clean sync optimize
+.PHONY: all dxf preview test test-fast fea heights site dev clean sync optimize
 UV ?= uv
 PORT ?= 8765
 
@@ -12,6 +12,9 @@ dxf preview:
 
 test:
 	$(UV) run pytest -q
+
+test-fast:       ## quick check: skips FEA and slider-end builds, runs in parallel
+	$(UV) run pytest -q -m "not slow" -n auto
 
 fea:             ## FEA heat maps for the 3-D view (out/fea.json; a minute or so; skipped when up to date)
 	$(UV) run python -m kotatsu.fea_view --if-stale
