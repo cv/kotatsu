@@ -20,6 +20,8 @@ from dataclasses import dataclass, field
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
+from . import params
+
 
 
 class DesignError(ValueError):
@@ -191,6 +193,7 @@ def cheek(p) -> tuple[Polygon, float]:
 
 
 # ----------------------------------------------------------------------------- assembly
+@params.memo(64)
 def parts(p) -> list[Part]:
     """Every frame part with its placements (the yagura legs + deck are in kotatsu/yagura.py)."""
     from . import yagura

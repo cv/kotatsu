@@ -19,13 +19,13 @@ from __future__ import annotations
 
 import math
 
-from . import frame, room
+from . import frame, params, room
 
 
-def _support(p, x: float, y: float, slide: float) -> float:
+def _support(p, x: float, y: float, slide: float, seat_list=None) -> float:
     """Height of whatever is under (x, y), centred coordinates: the (slid, slightly squashed) shikibuton, or the rug."""
     S = p.sleeper
-    for s in room.seats(p):
+    for s in (room.seats(p) if seat_list is None else seat_list):
         (cx, cy, _), (w, d, h) = s["center"], s["size"]
         if s["kind"] == "shikibuton":
             cx += slide
@@ -45,6 +45,7 @@ def _elbow(sh, wr, upper: float, fore: float, pick=min) -> tuple[float, float]:
     return pick([(mx - h * dy / d, my + h * dx / d), (mx + h * dy / d, my - h * dx / d)], key=lambda e: e[0])
 
 
+@params.memo(64)
 def pose(p) -> dict:
     """{"slide": mm the shikibuton moves along x, "parts": [capsule or ellipsoid dicts], "volume_l": litres}, in
     the table's centred coordinates (z up from the floor). Capsules: a, b, r; ellipsoids: c, r (along x, y, z
@@ -148,3 +149,7 @@ def pose(p) -> dict:
         g *= math.sqrt(want / volume(build(g)))
     ps = build(g)
     return {"slide": round(slide, 1), "parts": ps, "volume_l": round(volume(ps) / 1e6, 1), "girth": round(g, 3)}
+
+
+def girth(p) -> float:
+    return pose(p)["girth"]

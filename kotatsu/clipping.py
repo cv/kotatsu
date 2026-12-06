@@ -10,8 +10,6 @@ overlaps(p) -> {scene: [(depth mm, what, into), ...]}, deepest first.
 from __future__ import annotations
 
 import math
-from functools import lru_cache
-
 import numpy as np
 from shapely import contains_xy
 from shapely.affinity import rotate, translate
@@ -77,15 +75,6 @@ def _prism(poly, z0, z1, P):
     return out
 
 
-_P = {}
-
-
-@lru_cache(maxsize=None)
-def _legs_at(key, k):
-    from . import comfort
-    return comfort.low_footprint(_P[key], k * 10.0 + 5.0, 0.0)
-
-
 def solids(p, sc) -> list:
     """(name, kind, data) for everything a body mustn't enter in one scene."""
     from . import yagura
@@ -132,15 +121,14 @@ def _depths(p, kind, data, P):
         return _prism(*data, P)
     out = np.zeros(len(P))
     if kind == "legs":
-        key = id(p)
-        _P[key] = p
+        from . import comfort
         top = frame.layout(p).H
         ks = np.floor(P[:, 2] / 10.0).astype(int)
         for k in np.unique(ks):
             if k < 0 or k * 10.0 > top:
                 continue
             m = ks == k
-            fp = _legs_at(key, int(k))
+            fp = comfort.low_footprint(p, int(k) * 10.0 + 5.0, 0.0)
             if fp.is_empty:
                 continue
             hit = contains_xy(fp, P[m, 0], P[m, 1])
@@ -194,7 +182,15 @@ def cats(p, sc) -> tuple[list[list[dict]], object]:
         if q["kind"] == "cat_reach":
             from . import room
             _, cloth = room.scene_cloth(p, sc)
-            out.append(scenes.place_cat(p, q, cloth)["parts"])
+            placed = scenes.place_cat(p, q, cloth)
+            if "parts" in placed:
+                out.append(placed["parts"])
+            else:
+                x, y, z = placed["pos"]
+                yaw = placed.get("yaw", 0.0)
+                R = lambda u, v: (x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw))
+                out.append([{"kind": "ellipsoid", "c": [x, y, z + 86.0], "r": [205.0, 160.0, 92.0], "yaw": yaw, "mat": "fur"},
+                            {"kind": "ellipsoid", "c": [*R(140.0, -108.0), z + 66.0], "r": [84.0, 78.0, 70.0], "yaw": yaw, "mat": "fur"}])
         elif q["kind"] == "cat_curled":                      # web/ambiance.js cat(): the loaf and the head
             x, y, z = q["pos"]
             yaw = q.get("yaw", 0.0)
@@ -204,9 +200,9 @@ def cats(p, sc) -> tuple[list[list[dict]], object]:
     return out, cloth
 
 
-def overlaps(p) -> dict:
+def overlaps(p, sc_data: dict | None = None) -> dict:
     res = {}
-    for name, sc in scenes.scenes(p).items():
+    for name, sc in (scenes.scenes(p) if sc_data is None else sc_data).items():
         best = {}
         sol = solids(p, sc)
         felines, cloth = cats(p, sc)

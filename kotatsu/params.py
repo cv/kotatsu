@@ -1,6 +1,8 @@
 """Load params.toml into a plain nested dict with attribute access."""
 from __future__ import annotations
 
+from collections import OrderedDict
+from functools import wraps
 import tomllib
 from pathlib import Path
 from types import SimpleNamespace
@@ -52,3 +54,36 @@ def table(p: SimpleNamespace, name: str) -> SimpleNamespace:
 def tables(p: SimpleNamespace) -> list[SimpleNamespace]:
     return [table(p, t.name) for t in getattr(p, "tables", [])]
 
+
+
+def freeze(x):
+    """Turn a params SimpleNamespace tree into a hashable nested tuple, for content-keyed memoization."""
+    if isinstance(x, SimpleNamespace):
+        return tuple((k, freeze(v)) for k, v in vars(x).items())
+    if isinstance(x, list):
+        return tuple(freeze(v) for v in x)
+    if isinstance(x, dict):
+        return tuple(sorted((k, freeze(v)) for k, v in x.items()))
+    return x
+
+
+def memo(maxsize: int = 256):
+    """Memoize fn(p, *args) by the content of p (a params namespace) and its remaining hashable arguments."""
+    def deco(fn):
+        cache: OrderedDict = OrderedDict()
+
+        @wraps(fn)
+        def wrapper(p, *args):
+            k = (freeze(p), args)
+            if k in cache:
+                cache.move_to_end(k)
+                return cache[k]
+            v = fn(p, *args)
+            cache[k] = v
+            if len(cache) > maxsize:
+                cache.popitem(last=False)
+            return v
+
+        wrapper.cache_clear = cache.clear
+        return wrapper
+    return deco

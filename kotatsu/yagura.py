@@ -30,7 +30,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 from . import geom
-from . import frame as fr
+from . import frame as fr, params
 from .frame import Part, Placement
 
 
@@ -332,6 +332,7 @@ def arms(p) -> list[Polygon]:
             for sx, sy, *_ in corners(p)]
 
 
+@params.memo(64)
 def deck(p) -> Polygon:
     """Deck in world x-y: X-shaped. A ring round the heater well and four diagonal arms (inside corners filleted
     fillet_r), joined to the corner pads (pad_fillet_r); outside corners rounded edge_r; stopped square beside

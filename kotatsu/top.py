@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from shapely.geometry import Polygon
 
+from . import params
 from .geom import squircle
 
 
@@ -18,6 +19,7 @@ class TopParts:
     outline: Polygon
 
 
+@params.memo(64)
 def build(p) -> TopParts:
     T = p.top
     outline = squircle(0, 0, T.length, T.width, T.squircle_n)

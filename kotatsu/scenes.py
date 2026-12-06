@@ -18,7 +18,7 @@ import math
 import numpy as np
 from shapely.geometry import box
 
-from . import comfort, frame, room, sleeper
+from . import comfort, frame, params, room, sleeper
 
 DIAMOND = [0.33, 0.25]     # the diamond's feet: how far forward (x stature), and how much the knees lift (pole);
                            #   0.27 put a knee into the reader, higher knees pushed the sitter 40 cm back
@@ -56,7 +56,7 @@ class Body:
 
     def __init__(self, p):
         self.H = p.sleeper.height
-        self.g = sleeper.pose(p)["girth"]
+        self.g = sleeper.girth(p)
         self.parts: list[dict] = []
 
     def cap(self, a, b, r, mat):
@@ -275,6 +275,7 @@ def legs_of(parts: list[dict]) -> list[dict]:
     return [q for q in parts if q["mat"] in ("pants", "socks") and not (q["kind"] == "ellipsoid" and q["mat"] == "pants")]
 
 
+@params.memo(32)
 def scenes(p) -> dict:
     """Every scene: people (lists of parts), props on the floor and on the top, the cat, the shikibuton's slide,
     the seats hidden (the zaisu stands where a cushion was), and the parts the quilt drapes over."""

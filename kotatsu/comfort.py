@@ -11,9 +11,10 @@ import math
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
-from . import frame
+from . import frame, params
 
 
+@params.memo(512)
 def low_footprint(p, z: float, z_lo: float = -10.0):
     """Plan footprint (centred) of leg material between heights z_lo and z: the legs, mostly."""
     L, t = frame.layout(p), p.material.t_max

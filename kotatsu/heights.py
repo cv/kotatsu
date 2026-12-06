@@ -51,24 +51,25 @@ def clearances(q) -> dict:
     return out
 
 
-def clips(q) -> dict:
+def clips(q, sc_data: dict | None = None) -> dict:
     """Per scene, where bodies pass into the table or each other at this height (kotatsu/clipping.py), worst first."""
     from . import clipping, frame
     try:
-        res = clipping.overlaps(q)
+        res = clipping.overlaps(q, sc_data=sc_data)
     except frame.DesignError as e:                          # a scene that can't be posed at this height
         return {"*": [[0, f"the scenes can't be posed ({e})", ""]]}
     return {name: [[d, a, b] for d, a, b in v if d > 3.0][:4] for name, v in res.items()}
 
 
 def export(p, dz: float, v1: dict | None = None) -> dict:
-    from . import compare, frame, room, site, top
+    from . import compare, frame, room, scenes, site, top
     q = variant(p, dz)
     try:
         fd = site.frame_data(q)
+        sc_data = scenes.scenes(q)
         data = {"dz": dz, "frame": fd, "top": {"length": q.top.length, "width": q.top.width,
                                                 "boards": [site.rings(b) for b in top.build(q).boards]},
-                "room3d": room.room3d(q, n=41), "clear": clearances(q), "clips": clips(q)}
+                "room3d": room.room3d(q, n=41, sc_data=sc_data), "clear": clearances(q), "clips": clips(q, sc_data=sc_data)}
         cmp = compare.data(q, v1=v1)
         if cmp:
             data["compare"] = {k: v for k, v in cmp.items() if k != "v1"}

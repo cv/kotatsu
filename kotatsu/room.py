@@ -58,6 +58,10 @@ def seat_offset(p, size: tuple[float, float] | None = None) -> float:
     return c
 
 
+from . import params
+
+
+@params.memo(64)
 def seats(p) -> list[dict]:
     """The floor seating, centred on the table, as boxes: [{kind, center [x, y, z], size [along x, along y, h]}].
     room.seats = "zabuton": a square pillow on each side. "set": one long shikibuton through the legs along x, and
@@ -232,7 +236,7 @@ def scene_cloth(p, S: dict, n: int = 61):
     return f, cloth
 
 
-def room3d(p, n: int = 61) -> dict:
+def room3d(p, n: int = 61, sc_data: dict | None = None) -> dict:
     """World-space geometry for the 3-D view's room layers: the rug, the seats, and for every scene (kotatsu/scenes.py)
     its people, props and the futon draped over the table, the seats and the people's legs."""
     from . import frame
@@ -247,7 +251,7 @@ def room3d(p, n: int = 61) -> dict:
     from . import scenes as sc
     W = lambda v: [round(v[0] + cx, 1), round(v[1] + cy, 1), *([round(v[2], 1)] if len(v) > 2 else [])]
     out["scenes"], out["scene_order"], out["scene_default"] = {}, sc.ORDER, sc.DEFAULT
-    for name, S in sc.scenes(p).items():
+    for name, S in (sc.scenes(p) if sc_data is None else sc_data).items():
         f, cloth = scene_cloth(p, S, n)
         props = []
         for q in S["props"]:
