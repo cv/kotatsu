@@ -23,7 +23,7 @@ OUT = ROOT / "out" / "fea.json"
 VIEW_H = {"top": 28.0, "deck": 12.0, "leg": 4.0}     # element sizes for the view (coarser than the checks)
 
 
-IGNORED = ("room", "layout", "shipping")   # params.toml sections the FEA never reads
+IGNORED = ("room", "layout", "shipping", "heights")   # params.toml sections the FEA never reads
 
 
 def key() -> str:

@@ -12,7 +12,6 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from types import SimpleNamespace as NS
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "heights"
@@ -22,11 +21,12 @@ SPAN = 50          # +- this much (owner 2026-11: was 300 in 25 mm steps)
 
 
 def variant(p, dz: float):
-    q = NS(**vars(p))
-    q.frame = NS(**{**vars(p.frame), "height": p.frame.height + dz})
-    Y = vars(p.yagura)
-    q.yagura = NS(**{**Y, **{k: Y[k] + dz for k in ("leg_haunch_top", "leg_taper_top", "leg_curve_top") if k in Y}})
-    return q
+    from . import params
+    ov = {"frame.height": p.frame.height + dz}
+    for dotted in p.heights.moves_with_floor:
+        sec, key_ = dotted.split(".")
+        ov[dotted] = getattr(getattr(p, sec), key_) + dz
+    return params.replace(p, ov)
 
 
 def clearances(q) -> dict:

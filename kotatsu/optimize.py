@@ -45,11 +45,7 @@ def current_knobs(p) -> dict[str, float]:
 
 def design(knobs: dict[str, float]):
     """Fresh parameters with the knobs applied."""
-    p = params.load()
-    for k, v in knobs.items():
-        sec, name = k.split(".")
-        setattr(getattr(p, sec), name, float(v))
-    return p
+    return params.replace(params.load(), {k: float(v) for k, v in knobs.items()})
 
 
 def weight_kg(p) -> float:

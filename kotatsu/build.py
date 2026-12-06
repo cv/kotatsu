@@ -44,7 +44,7 @@ def layouts(p) -> dict[int, dict[str, nest.Nest]]:
 
 
 def _src_hash() -> str:
-    return cache.key(["build", "cutlist", "nest"], ignore_sections=("room", "sleeper", "comfort", "fea", "optimize"), length=16)
+    return cache.key(["build", "cutlist", "nest"], ignore_sections=("room", "sleeper", "comfort", "fea", "optimize", "heights"), length=16)
 
 
 _CODE_AT_IMPORT = _src_hash()   # the code this process actually runs

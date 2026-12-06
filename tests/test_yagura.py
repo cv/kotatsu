@@ -99,7 +99,6 @@ def test_storage_layout_fits(Y):
 def test_wedges_fit_their_holes_and_are_ordered():
     """Every wedge hole takes the thickest wedge, and the wedges are on the order (owner 2026-11: new ones from
     uMake, not v1's thicker leftovers). With yagura.wedge_stock set, the holes follow that stock instead."""
-    from types import SimpleNamespace as NS
     from kotatsu import cutlist, price
     P = YT[0]
     lo, hi = frame.wedge_t(P)
@@ -110,5 +109,5 @@ def test_wedges_fit_their_holes_and_are_ordered():
     assert max(xs) - min(xs) >= frame.wedge_slot(P) - 0.01 >= hi
     assert P.yagura.order_wedges
     assert "wedge" in [n for n, *_ in price.parts(P)] and "wedge" in [c.name for c in cutlist.cut_list(P)]
-    v1 = NS(**vars(P)); v1.yagura = NS(**{**vars(P.yagura), "wedge_stock": [17.0, 18.9]})
+    v1 = params.replace(P, {"yagura.wedge_stock": [17.0, 18.9]})
     assert frame.wedge_slot(v1) >= 18.9 + 0.3, "v1's wedges would need wider holes"

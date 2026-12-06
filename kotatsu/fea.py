@@ -218,12 +218,9 @@ def _areas(m: MeshTri) -> np.ndarray:
 def top_report(p, h: float | None = None, t: float | None = None) -> dict:
     """Every case in loads.cases(p): FE sag and stresses (one thickness clear of the pads), next to
     loads.solve's grillage at the same thickness. (loads.report itself is at the nominal thickness.)"""
-    from types import SimpleNamespace
-    from . import loads
+    from . import loads, params
     t = p.material.t_min if t is None else t
-    q = SimpleNamespace(**vars(p))
-    q.material = SimpleNamespace(**vars(p.material))
-    q.material.t_nominal = t                                            # loads.solve reads t_nominal
+    q = params.replace(p, {"material.t_nominal": t})                    # loads.solve reads t_nominal
     out = {}
     for name, pats in loads.cases(p).items():
         r = top_case(p, pats, h, t)

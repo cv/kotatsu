@@ -31,6 +31,18 @@ def _clone(ns):
     return ns
 
 
+def replace(p: SimpleNamespace, overrides: dict) -> SimpleNamespace:
+    """Deep copy of p with dotted-key overrides (e.g. {"frame.height": 400.0, "material.t_nominal": 14.1})."""
+    q = _clone(p)
+    for dotted, val in overrides.items():
+        parts = dotted.split(".")
+        obj = q
+        for seg in parts[:-1]:
+            obj = getattr(obj, seg)
+        setattr(obj, parts[-1], _clone(val))
+    return q
+
+
 def freeze(x):
     """Turn a params SimpleNamespace tree into a hashable nested tuple, for content-keyed memoization."""
     if isinstance(x, SimpleNamespace):

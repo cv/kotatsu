@@ -41,3 +41,14 @@ def test_non_design_bugs_are_not_swallowed(monkeypatch):
     monkeypatch.setattr(view3d, "frame_data", lambda q: (_ for _ in ()).throw(KeyError("boom")))
     with pytest.raises(KeyError, match="boom"):
         heights.export(P, 0)
+
+
+def test_variant_is_deep_copy_and_every_floor_key_is_declared():
+    q = heights.variant(P, 20)
+    q.room.rug_d = 9999.0
+    assert P.room.rug_d != 9999.0, "mutating a variant must not leak into base params"
+    moved = set(P.heights.moves_with_floor)
+    for sec in ("frame", "yagura"):
+        for k in vars(getattr(P, sec)):
+            if k.endswith("_top") or k.endswith("_z"):
+                assert f"{sec}.{k}" in moved, f"{sec}.{k} looks floor-referenced; add to [heights].moves_with_floor"

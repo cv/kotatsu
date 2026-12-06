@@ -267,3 +267,8 @@ free_kg = 18.9        # heaviest order that shipped free for us (20.4 kg did not
 [table]               # the one table to build (multi-table machinery archived at tag tables-archive)
 name = "yagura"
 label = "860 × 860 squircle, yagura frame with diagonal legs"
+
+[heights]             # 3-D view height slider (kotatsu/heights.py): keys measured from the floor that move with frame.height
+span = 50             # +- mm around frame.height
+step = 1              # mm per slider step
+moves_with_floor = ["yagura.leg_haunch_top", "yagura.leg_taper_top", "yagura.leg_curve_top"]
