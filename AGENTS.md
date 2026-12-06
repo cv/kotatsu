@@ -2,11 +2,12 @@
 
 ## The goal
 A **kotatsu** (a low Japanese heated table) built only from **flat CNC-cut birch plywood**, ordered online
-from **uMake.ca**, shipped to the owner's door, with no phone calls and no back-and-forth emails. The design
-being built (v2) is an **86 × 86 cm squircle top** on a **yagura frame**: four diagonal legs (one plate a corner,
-a crosspiece in its head) under an X-shaped deck, with the heater in a well in the deck. `PLAN.md` has the details and the README tells the story.
-That design has been **ordered** (git tag `v1-ordered`). Changes to the cut parts from here are a v2:
-say so in the commit, and don't let tidy-ups change the geometry by accident.
+from **uMake.ca**, shipped to the owner's door, with no phone calls and no back-and-forth emails.
+- **v1** was ordered and built (git tag `v1-ordered`).
+- **v2** is the design on `main`, designed and quoted ($310.80 before tax, not ordered yet): an **86 × 86 cm
+  squircle top** in 15 mm Baltic birch on a **yagura frame** — four diagonal legs (one plate a corner, a
+  crosspiece in its head) under an X-shaped deck, with the heater in a well in the deck. `PLAN.md` has the
+  details and the README tells the story. Don't let tidy-ups change the cut geometry by accident.
 
 What this repo produces:
 1. Parametric Python that builds every part from one parameter file, `params.toml`.
@@ -36,14 +37,16 @@ What this repo produces:
   Indigenous artist.
 
 ## Shop facts (sources in `docs/research.md`)
-- uMake's laser only cuts plywood up to about 6 mm. The 18 mm birch must be **CNC-routed**, ordered the same way.
+- uMake's laser only cuts plywood up to about 6 mm. Structural birch (v1's 18 mm, v2's 15 mm) must be
+  **CNC-routed**, ordered the same way.
 - The router bit can't cut a sharp inside corner: it leaves a radius of half its width (1/8" or 1/4" bits).
   Every slot or mortise that takes a square edge **needs dogbones**.
-- Leave at least 5 mm between parts and a 20 mm sheet margin. No feature smaller than the sheet's thickness.
+- Leave at least 5 mm between parts and a 20 mm sheet margin. No **part** smaller than the sheet's thickness.
   Closed outlines only, with no duplicate or overlapping lines.
 - The shop leaves small holding tabs (about 4.8 mm wide, half the thickness deep); they get sanded off.
-- **"18 mm" birch can be anywhere from 17.0 to 18.9 mm**, and uMake sells it as "19mm". Every joint must work
-  across that range. Use wedges or crush ribs, never exact press fits.
+- **Plywood thickness varies.** The thickness range lives in `[material]` in `params.toml` (v2's "15mm":
+  14.1–15.7 mm, interpolated, TODO-verify; v1's "19mm": 17.0–18.9 mm). Every joint must work across that range.
+  Use wedges or crush ribs, never exact press fits.
 - Birch sheets come in 48 × 96", 60 × 60" and 60 × 120".
 - uMake charges material by each part's **bounding box** and cutting by the metre (`kotatsu/price.py`, `docs/quote.md`).
   Cutting is about half the cost. Cut-outs and windows save weight, never money: fewer metres of cut beats less wood.
@@ -54,6 +57,8 @@ What this repo produces:
 - Rebuild with one command (`make all`) and check with `make test`: closed shapes, cuttable corners, parts
   that fit the sheet, slots wide enough for the thickest sheet, joints that hold at the thinnest, weight
   and box limits.
+- After any geometry change, run `tools/guard.py check`, run `make test`, and update affected figures in
+  `PLAN.md`, `README.md` and `docs/` in the same commit.
 - Look at the previews after changing geometry. (Image viewers can cache by file name, so use a new name.)
 - **Make small, focused git commits**, one logical change each, with clear messages.
 - Record decisions and open questions in `PLAN.md`, and shop facts with their sources in `docs/research.md`.
@@ -62,7 +67,7 @@ What this repo produces:
 
 ## Don't
 - Don't add hardware, glue or fasteners to fix a joint. Redesign the joint.
-- Don't assume the laser can cut 18 mm plywood.
+- Don't assume the laser can cut structural plywood (> 6 mm).
 - Don't commit generated files, caches or virtual environments. `out/` is rebuilt by CI.
 - Don't hand-edit DXF files. Change the parameters or the generator.
 - Don't guess the heater's mounting geometry. Use the measured values in `[heater]` (`docs/heater.md`).
@@ -90,26 +95,10 @@ What this repo produces:
 - `make` targets: `all`, `test`, `dxf`, `fea`, `heights`, `site`, `dev`, `optimize`, `sync`, `clean`.
 - `tools/guard.py`: `snapshot` before a change, `check` after it, to see exactly which parts and numbers moved.
 - **The website.** `make dev` serves it at http://127.0.0.1:8765, rebuilds on every change, and the page
-  reloads by itself.
-  - `kotatsu/site.py` writes `out/site/data.json`: geometry, stats, parameters, test results, docs, and the
-    README's story (between the `<!-- story -->` markers), split into the site's story tabs (Home, Design,
-    Build, Make your own) at `<!-- page: id Title -->` markers. `<!-- github-only -->` blocks stay off the
-    site. The page in `web/` is plain HTML and JavaScript, with no build step and no npm.
-  - The JS libraries are pinned versions on jsdelivr, loaded through an import map: `three` (3-D),
-    `lil-gui` (controls) and `marked` (Markdown).
-  - 2-D pan and zoom is a small custom controller in `web/viewer2d.js`. It stays sharp at any zoom and reads
-    positions in millimetres.
-  - The 3-D view's "assembly" slider (and play button) puts the table together step by step. The steps and
-    every part's path are computed in `kotatsu/assembly.py` (tested in `tests/test_assembly.py`); JS only
-    interpolates.
-  - The 3-D view's textures (birch, plywood edges, fabric, rug, floor) are drawn on canvases at load
-    (`web/textures.js`); the "ambiance" props (tea things, laptop, book) are in `web/ambiance.js`, and the 3-D view's "scene" switcher (napping, cards, eating, working, working with legs out) shows the table in use:
-    `kotatsu/scenes.py` poses every person (the napper in `kotatsu/sleeper.py`, `[sleeper]` in params.toml) and places every
-    prop and the cat; `room.room3d` drapes the quilt over each scene's legs; JS only draws (tested in `tests/test_scenes.py`).
-  - `.github/workflows/pages.yml` builds the DXFs and the site (running the tests) on every push to `main`,
-    and publishes them to GitHub Pages, with the DXFs under `/dxf/`.
-  - The public site sits behind a CDN that keeps scripts for hours, so the build tags every local .js/.css
-    address with `?v=<hash>`. Add new scripts as plain relative imports; the tagging is automatic.
+  reloads by itself. Plain HTML/JS in `web/` (no build step, no npm; pinned jsdelivr libraries via import map);
+  `kotatsu/site.py` exports `out/site/data.json` and automatically tags local `.js`/`.css` URLs with `?v=<hash>`
+  for the CDN (see `kotatsu/site.py`'s docstring for internals). `.github/workflows/pages.yml` builds and
+  publishes to GitHub Pages on push to `main`.
 
 ## Layout
 ```
@@ -120,5 +109,5 @@ web/                 the website's static files
 docs/                shop, heater, futon and quote research; docs/img has the README's pictures
 tools/               the geometry guard and the scripts that draw the README's figures
 out/                 generated DXFs, previews and site (not in git)
-PLAN.md              the design as ordered: decisions, numbers, open questions
+PLAN.md              the current design: decisions, numbers, open questions
 ```

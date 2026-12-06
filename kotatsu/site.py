@@ -3,7 +3,14 @@
     uv run python -m kotatsu.site            # build once
     uv run python -m kotatsu.site --dev      # build, serve on :8765, rebuild on change
 
-The page (web/) is hand-written HTML/JS; this module only exports data.json.
+The page (web/) is plain HTML/JS with no build step and no npm; pinned jsdelivr libraries (three, lil-gui,
+marked) load via an import map. This module exports out/site/data.json (geometry, stats, parameters, test
+results, docs, and README.md's story split into tabs at <!-- page: id Title --> markers, stripping
+<!-- github-only --> blocks) and tags local .js/.css URLs with ?v=<hash> for the CDN.
+  - 2-D pan/zoom: web/viewer2d.js.
+  - 3-D assembly slider: kotatsu/assembly.py computes steps/paths; JS interpolates.
+  - 3-D textures & scenes: web/textures.js, web/ambiance.js; kotatsu/scenes.py + sleeper.py + room.py
+    pose people/props and drape the quilt; JS only draws.
 """
 from __future__ import annotations
 
