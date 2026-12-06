@@ -51,7 +51,7 @@ def test_the_cache_key_skips_only_modules_the_variants_never_use():
 
 def test_non_design_bugs_are_not_swallowed(monkeypatch):
     import pytest
-    from kotatsu import site
-    monkeypatch.setattr(site, "frame_data", lambda q: (_ for _ in ()).throw(KeyError("boom")))
+    from kotatsu import view3d
+    monkeypatch.setattr(view3d, "frame_data", lambda q: (_ for _ in ()).throw(KeyError("boom")))
     with pytest.raises(KeyError, match="boom"):
         heights.export(P, 0)

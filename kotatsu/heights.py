@@ -62,13 +62,13 @@ def clips(q, sc_data: dict | None = None) -> dict:
 
 
 def export(p, dz: float, v1: dict | None = None) -> dict:
-    from . import compare, frame, room, scenes, site, top
+    from . import compare, frame, room, scenes, top, view3d
     q = variant(p, dz)
     try:
-        fd = site.frame_data(q)
+        fd = view3d.frame_data(q)
         sc_data = scenes.scenes(q)
         data = {"dz": dz, "frame": fd, "top": {"length": q.top.length, "width": q.top.width,
-                                                "boards": [site.rings(b) for b in top.build(q).boards]},
+                                                "boards": [view3d.rings(b) for b in top.build(q).boards]},
                 "room3d": room.room3d(q, n=41, sc_data=sc_data), "clear": clearances(q), "clips": clips(q, sc_data=sc_data)}
         cmp = compare.data(q, v1=v1)
         if cmp:
@@ -96,10 +96,10 @@ _BASE_PARTS = None
 def slim(p, data: dict) -> dict:
     """Make a height file small (101 of them get fetched as the slider moves): only the frame parts whose shape
     differs from the design's (the page keeps the rest; parts_delta marks it), and the quilt's drapes in whole mm."""
-    from . import site
+    from . import view3d
     global _BASE_PARTS
     if _BASE_PARTS is None:
-        _BASE_PARTS = {pt["name"]: json.dumps(pt, sort_keys=True) for pt in site.frame_data(p)["parts"]}
+        _BASE_PARTS = {pt["name"]: json.dumps(pt, sort_keys=True) for pt in view3d.frame_data(p)["parts"]}
     fr = dict(data["frame"])
     fr["parts"] = [pt for pt in fr["parts"] if _BASE_PARTS.get(pt["name"]) != json.dumps(pt, sort_keys=True)]
     fr["parts_delta"] = True

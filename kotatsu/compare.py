@@ -126,7 +126,7 @@ def clear_height(export: dict, cx: float, cy: float, xs: np.ndarray, ys: np.ndar
 def data(p, v1: dict | None = None) -> dict | None:
     """The comparison for the page: v1's export (moved onto v2's centre) and the clear-height difference map; None
     if the v1 tag isn't in this checkout (a shallow clone)."""
-    from . import frame, site, top
+    from . import frame, top, view3d
     if v1 is None:
         try:
             v1 = v1_export()
@@ -137,7 +137,7 @@ def data(p, v1: dict | None = None) -> dict | None:
         v1 = {**v1}
     v1["frame"] = {**v1["frame"], "futon_gap": p.room.futon_gap}   # the same quilt under both tops (owner: ~4 mm pinched)
     L = frame.layout(p)
-    v2 = {"frame": site.frame_data(p), "top": {"boards": [site.rings(b) for b in top.build(p).boards]}}
+    v2 = {"frame": view3d.frame_data(p), "top": {"boards": [view3d.rings(b) for b in top.build(p).boards]}}
     half = max(p.top.length, v1["top"]["length"]) / 2 + 80.0
     xs = np.arange(-half, half + 0.1, CELL)
     ys = xs.copy()
