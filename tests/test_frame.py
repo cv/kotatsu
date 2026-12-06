@@ -9,12 +9,12 @@ from kotatsu import frame, geom, params, top
 from types import SimpleNamespace
 
 BASE = params.load()
-TABLES = params.tables(BASE)
+TABLES = [BASE]
 R = BASE.cnc.bit_d / 2
 T_RANGE = (BASE.material.t_min, BASE.material.t_nominal, BASE.material.t_max)
 
 
-@pytest.fixture(params=TABLES, ids=[t.table_name for t in TABLES])
+@pytest.fixture(params=TABLES, ids=[t.table.name for t in TABLES])
 def C(request):
     P = request.param
     return SimpleNamespace(P=P, L=frame.layout(P), PARTS={pt.name: pt for pt in frame.parts(P)})

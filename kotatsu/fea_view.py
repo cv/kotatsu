@@ -183,7 +183,7 @@ def leg_cases(p) -> list[dict]:
 
 
 def build(p=None) -> dict:
-    p = p or params.tables(params.load())[0]
+    p = p or params.load()
     t0 = time.time()
     MESHES.clear()
     cases = top_cases(p) + deck_cases(p) + leg_cases(p)

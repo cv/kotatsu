@@ -4,7 +4,7 @@ import pytest
 
 from kotatsu import assembly, frame, params, site
 
-P = params.tables(params.load())[0]
+P = params.load()
 L = frame.layout(P)
 FD = site.frame_data(P)
 EXTRAS = FD["assembly"]

@@ -49,7 +49,7 @@ def seat_offset(p, size: tuple[float, float] | None = None) -> float:
     Each pillow tucks at least zabuton_tuck under the futon's floor edge, and further in if needed so that
     all of it, corners included, stays rug_margin inside the round rug."""
     R = p.room
-    w, d = size or R.zabuton
+    w, d = size or R.cushion
     rho_out = footprint_d(p, spread_d(p)) / 2
     c = rho_out - R.zabuton_tuck + d / 2
     lim = (R.rug_d / 2 - R.rug_margin) ** 2 - (w / 2) ** 2
@@ -63,20 +63,14 @@ from . import params
 
 @params.memo(64)
 def seats(p) -> list[dict]:
-    """The floor seating, centred on the table, as boxes: [{kind, center [x, y, z], size [along x, along y, h]}].
-    room.seats = "zabuton": a square pillow on each side. "set": one long shikibuton through the legs along x, and
-    a square cushion on each of the other two sides (y)."""
+    """The floor seating, centred on the table, as boxes: [{kind, center [x, y, z], size [along x, along y, h]}]:
+    one long shikibuton through the legs along x, and a square cushion on each of the other two sides (y)."""
     R = p.room
-    if getattr(R, "seats", "zabuton") == "set":
-        (sw, sl), sh = R.shikibuton, R.shikibuton_h
-        (cw, cd), ch = R.cushion, R.cushion_h
-        c = seat_offset(p, (cw, cd))
-        return ([{"kind": "shikibuton", "center": [0.0, 0.0, sh / 2], "size": [sl, sw, sh]}] +
-                [{"kind": "cushion", "center": [0.0, s * c, ch / 2], "size": [cw, cd, ch]} for s in (1, -1)])
-    w, d = R.zabuton
-    h, c = R.zabuton_h, seat_offset(p)
-    return [{"kind": "zabuton", "center": [ux * c, uy * c, h / 2], "size": [w if uy else d, d if uy else w, h]}
-            for ux, uy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    (sw, sl), sh = R.shikibuton, R.shikibuton_h
+    (cw, cd), ch = R.cushion, R.cushion_h
+    c = seat_offset(p, (cw, cd))
+    return ([{"kind": "shikibuton", "center": [0.0, 0.0, sh / 2], "size": [sl, sw, sh]}] +
+            [{"kind": "cushion", "center": [0.0, s * c, ch / 2], "size": [cw, cd, ch]} for s in (1, -1)])
 
 
 def top_outline(p, tol: float = 0.5) -> list[list[float]]:
@@ -102,8 +96,7 @@ def room_data(p) -> dict:
     return {"rug_d": p.room.rug_d, "futon_d": p.room.futon_d, "top_d": p.top.length,
             "top_outline": top_outline(p), "frame_plan": frame_plan(p),
             "frame": p.top.length - 2 * p.frame.overhang, "ear": p.frame.ear,
-            "height": p.frame.height + p.material.t_nominal, "zabuton": list(p.room.zabuton),
-            "seat_c": round(seat_offset(p), 1),
+            "height": p.frame.height + p.material.t_nominal,
             "seats_plan": [{"kind": s["kind"], "center": s["center"][:2], "size": s["size"][:2]} for s in seats(p)],
             "spread_d": spread_d(p), "footprint_d": round(footprint_d(p, spread_d(p))), "futons": futons(p),
             "plan_sizes": [[s, round(footprint_d(p, s))] for s in sizes],
@@ -245,9 +238,6 @@ def room3d(p, n: int = 61, sc_data: dict | None = None) -> dict:
     R = p.room
     seats_ = [{**s, "center": [cx + s["center"][0], cy + s["center"][1], s["center"][2]]} for s in seats(p)]
     out = {"rug": {"center": [cx, cy], "d": R.rug_d, "t": R.rug_t}, "seats": seats_}
-    if getattr(R, "seats", "zabuton") != "set" or not hasattr(p, "sleeper"):
-        out["futon"] = drape(p, seats_, n)
-        return out
     from . import scenes as sc
     W = lambda v: [round(v[0] + cx, 1), round(v[1] + cy, 1), *([round(v[2], 1)] if len(v) > 2 else [])]
     out["scenes"], out["scene_order"], out["scene_default"] = {}, sc.ORDER, sc.DEFAULT
@@ -267,7 +257,6 @@ def room3d(p, n: int = 61, sc_data: dict | None = None) -> dict:
                                "props": props, "held": [{**q, "pos": W(q["pos"])} for q in S["held"]],
                                "top": [{**q, "pos": W(q["pos"])} for q in S["top"]]}
     out["futon"] = drape(p, seats_, n)                         # nobody there (the ambiance layer off): over the seats only
-    out["sleeper"] = {"slide": out["scenes"]["napping"]["seat_slide"], "parts": out["scenes"]["napping"]["people"][0]}
     return out
 
 

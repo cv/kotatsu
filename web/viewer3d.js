@@ -115,7 +115,7 @@ export class Viewer3D {
     grid.position.set(600, 400, -12); this.scene.add(grid); // just under the rug
     this.grid = grid;
     this.root = new THREE.Group(); this.scene.add(this.root);
-    this.state = { table: null, assembly: null, showTop: true, showFrame: true, showHeater: true,
+    this.state = { assembly: null, showTop: true, showFrame: true, showHeater: true,
       showFuton: true, showRug: true, showPillows: true, showAmbiance: true, light: "day",
       fea: "off", feaBend: 0, feaPulse: true };
     new ResizeObserver(() => this.resize()).observe(container);
@@ -124,14 +124,12 @@ export class Viewer3D {
 
   setData(data) {
     this.data = data;
-    const tnames = data.tables.length > 1 ? [...data.tables.map((t) => t.name), "all"] : data.tables.map((t) => t.name);
-    if (!tnames.includes(this.state.table)) this.state.table = tnames[0];
+    const T = data.table;
     if (!this.gui) {
       this.gui = new GUI({ container: this.c, title: "View" });
       this.gui.domElement.style.position = "absolute"; this.gui.domElement.style.right = "8px"; this.gui.domElement.style.top = "8px";
-      if (tnames.length > 1) this.gui.add(this.state, "table", tnames).name("table").onChange(() => { this.framed = false; this.build(); });
       // the assembly, step by step (kotatsu/assembly.py): 0 = all apart, n = built
-      this.steps = data.tables[0].frame.assembly?.steps || [];
+      this.steps = T.frame.assembly?.steps || [];
       this.state.assembly ??= this.steps.length;
       this.asmCtl = this.gui.add(this.state, "assembly", 0, this.steps.length, 0.01)
         .decimals(1).onChange(() => { this.playing = false; this.place(); });
@@ -143,7 +141,7 @@ export class Viewer3D {
       this.gui.add(this.state, "showPillows").name("pillows").onChange(() => this.place());
       this.gui.add(this.state, "showRug").name("rug").onChange(() => this.place());
       this.gui.add(this.state, "showAmbiance").name("ambiance").onChange(() => this.place());
-      if (data.tables.some((x) => x.compare)) {
+      if (T.compare) {
         this.state.compareV1 ??= false;
         this.gui.add(this.state, "compareV1").name("v1 ghost · room map").onChange(() => this.place());
       }
@@ -157,10 +155,10 @@ export class Viewer3D {
         Object.assign(this.readout.style, { position: "absolute", left: "12px", top: "12px", padding: "8px 10px", maxWidth: "360px",
           background: "rgba(253,251,248,0.92)", border: "1px solid #d8cfc2", borderRadius: "6px", font: "12px/1.45 system-ui, sans-serif", color: "#3a2a1a" });
         this.c.appendChild(this.readout);
-        this.baseClear = data.tables[0].clear; this.baseClips = data.tables[0].clips;
+        this.baseClear = T.clear; this.baseClips = T.clips;
         this.showReadout(this.baseClear, 0, this.baseClips);
       }
-      const R0 = data.tables[0].room3d;
+      const R0 = T.room3d;
       if (R0?.scenes) {                                  // the table in use (kotatsu/scenes.py)
         this.state.scene ??= R0.scene_default;
         this.gui.add(this.state, "scene", R0.scene_order).name("scene").onChange(() => { this.state.showAmbiance = true; this.gui.controllersRecursive().forEach((c) => c.updateDisplay()); this.place(); if (this.lastReadout) this.showReadout(...this.lastReadout); });
@@ -184,7 +182,7 @@ export class Viewer3D {
     if (dz !== this.state.dz) return;                     // the slider moved on while it loaded
     if (v.error) { this.readout.innerHTML = `<b>frame ${dz > 0 ? "+" : ""}${dz} mm</b>: the generator can't make this one<br><span style="color:#8a6d55">${v.error}</span>`; return; }
     if (v.frame?.parts_delta) {                          // the file only carries the parts that changed shape
-      const base = this.data.tables[0].frame.parts, mine = new Map(v.frame.parts.map((pt) => [pt.name, pt]));
+      const base = this.data.table.frame.parts, mine = new Map(v.frame.parts.map((pt) => [pt.name, pt]));
       v.frame = { ...v.frame, parts: base.map((pt) => mine.get(pt.name) || pt), parts_delta: false };
     }
     this.dzTable = v; this.build(); this.showReadout(v.clear, dz, v.clips);
@@ -210,15 +208,11 @@ export class Viewer3D {
     this.root.clear();
     this.items = []; this.glows = []; this.slots = {}; this.itemPart = new Map(); // where each part sits (FEA)
     const t = d.thickness;
-    const which = this.state.table === "all" ? d.tables : d.tables.filter((x) => x.name === this.state.table);
-    let dx = 0;
-    for (let T of which) {
-      const V = this.dzTable;
-      if (V && T === d.tables[0]) T = { ...T, frame: V.frame, top: { ...T.top, boards: V.top.boards }, room3d: V.room3d,
-        compare: T.compare && V.compare ? { ...V.compare, v1: T.compare.v1 } : T.compare };
-      this.addTable(T, dx, t);
-      dx += T.top.length + 400;
-    }
+    let T = d.table;
+    const V = this.dzTable;
+    if (V) T = { ...T, frame: V.frame, top: { ...T.top, boards: V.top.boards }, room3d: V.room3d,
+      compare: T.compare && V.compare ? { ...V.compare, v1: T.compare.v1 } : T.compare };
+    this.addTable(T, 0, t);
     for (const it of this.items) this.root.add(it.obj);
     const c = new THREE.Box3().setFromObject(this.root).getCenter(new THREE.Vector3()); // aim the sun at the table
     this.sun.target.position.set(c.x, c.y, 0);
@@ -289,7 +283,7 @@ export class Viewer3D {
     push(heater, "heater", A.heater, true);
     if (T.room3d) this.addRoom(T.room3d, push);
     const amb = ambiance({ cx: hz.center[0], cy: hz.center[1], topZ: ztop + t, half: T.top.length / 2,
-      floorZ: T.room3d ? -T.room3d.rug.t - 0.5 : -1, sleeper: T.room3d?.scenes ? null : T.room3d?.sleeper });   // table-local; push() adds the table offset
+      floorZ: T.room3d ? -T.room3d.rug.t - 0.5 : -1 });   // table-local; push() adds the table offset
     push(amb.floor, "ambFloor");
     const appear = (A.tea || []).map((m) => ({ ...m, from: [0, 0, 0] }));   // people and props just turn up
     if (T.room3d?.scenes) {                              // each scene's people and things, shown when it's chosen

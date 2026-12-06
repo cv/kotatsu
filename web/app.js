@@ -3,7 +3,7 @@ import { el, PanZoom, niceLength, polyD } from "./viewer2d.js";
 import { heat, GRADIENT } from "./heat.js";
 
 const $ = (s) => document.querySelector(s);
-const state = { data: null, tab: "overview", futon: null, fsize: null, fpz: null, doc: "PLAN.md", v3d: null, part: null, ppz: null, sheet: null, spz: null, tables: null, ptable: null };
+const state = { data: null, tab: "overview", futon: null, fsize: null, fpz: null, doc: "PLAN.md", v3d: null, part: null, ppz: null, sheet: null, spz: null, tables: null };
 
 // ---------- tabs ----------
 function showTab(tab, { focus = true } = {}) {
@@ -139,16 +139,10 @@ function partSvg(p, pad = 8) {
   return svg;
 }
 
-function curTable(d) {
-  if (!d.tables.some((t) => t.name === state.ptable)) state.ptable = d.tables[0].name;
-  return d.tables.find((t) => t.name === state.ptable);
-}
-
 function renderPartList(d) {
-  const T = curTable(d), F = T.frame;
+  const F = d.table.frame;
   if (!F.parts.some((p) => p.name === state.part)) state.part = F.parts[0].name;
   const list = $("#part-list"); list.replaceChildren();
-  if (d.tables.length > 1) list.appendChild(btnGroup(d.tables.map((t) => [t.name, t.label]), state.ptable, (n) => { state.ptable = n; state.part = null; renderPartList(d); renderPartViewer(d, true); }));
   const head = document.createElement("div"); head.className = "stats";
   head.textContent = `${F.parts.reduce((n, p) => n + p.qty, 0)} pieces · frame ≈ ${F.total_kg} kg`;
   list.appendChild(head);
@@ -166,7 +160,7 @@ function renderPartList(d) {
 }
 
 function renderPartViewer(d, refit = false) {
-  const p = curTable(d).frame.parts.find((x) => x.name === state.part);
+  const p = d.table.frame.parts.find((x) => x.name === state.part);
   const host = $("#pviewer");
   let svg = host.querySelector("svg");
   const [x0, y0, x1, y1] = p.bounds, top = partFlip(p);
@@ -179,7 +173,7 @@ function renderPartViewer(d, refit = false) {
       bar.innerHTML = `<div style="width:${L * k}px"></div>${L} mm`;
     });
     svg.addEventListener("pointermove", (e) => {
-      const q = state.ppz.toSvg(e.clientX, e.clientY), cur = curTable(state.data).frame.parts.find((x) => x.name === state.part);
+      const q = state.ppz.toSvg(e.clientX, e.clientY), cur = state.data.table.frame.parts.find((x) => x.name === state.part);
       $("#preadout").textContent = `u ${q.x.toFixed(1)}  v ${(partFlip(cur) - q.y).toFixed(1)} mm`;
     });
     refit = true;

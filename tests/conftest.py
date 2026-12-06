@@ -8,7 +8,7 @@ from kotatsu import compare, frame, params, room, scenes, sleeper, yagura
 
 @pytest.fixture(scope="session")
 def P():
-    return params.tables(params.load())[0]
+    return params.load()
 
 
 @pytest.fixture(scope="session")
@@ -23,15 +23,11 @@ def PARTS(P):
 
 @pytest.fixture(scope="session")
 def SC(P):
-    if P.room.seats != "set":
-        pytest.skip("the scenes use the seating set")
     return scenes.scenes(P)
 
 
 @pytest.fixture(scope="session")
 def SLEEPER(P):
-    if P.room.seats != "set":
-        pytest.skip("the napper lies on the seating set's shikibuton")
     return sleeper.pose(P)
 
 

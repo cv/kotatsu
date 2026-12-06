@@ -33,7 +33,7 @@ def test_room3d_layers(P, ROOM3D):
             assert (dd, w, h) == (*R.shikibuton, R.shikibuton_h) and abs(y - L.cy) < 1e-6
             continue
         assert max(abs(x - L.cx) - w / 2, abs(y - L.cy) - dd / 2) > L.Lf / 2
-        want = tuple(R.cushion) if s["kind"] == "cushion" else tuple(R.zabuton)
+        want = tuple(R.cushion)
         assert sorted((w, dd)) == sorted(want)
 
 
@@ -80,8 +80,6 @@ def test_the_shikibuton_slides_between_the_legs(P):
     from shapely.geometry import box
     from kotatsu import comfort
     p = P
-    if p.room.seats != "set":
-        pytest.skip("the four-pillow layout")
     (s,) = [x for x in room.seats(p) if x["kind"] == "shikibuton"]
     _, (l, w, h) = s["center"], s["size"]
     for zz in (20.0, h / 2, h):

@@ -7,11 +7,11 @@ from shapely.geometry import MultiPoint, Polygon
 from kotatsu import frame, params, yagura
 
 BASE = params.load()
-YT = params.tables(BASE)
+YT = [BASE]
 T_RANGE = (BASE.material.t_min, BASE.material.t_nominal, BASE.material.t_max)
 
 
-@pytest.fixture(params=YT, ids=[t.table_name for t in YT])
+@pytest.fixture(params=YT, ids=[t.table.name for t in YT])
 def Y(request):
     P = request.param
     parts = {pt.name: pt for pt in frame.parts(P)}
@@ -70,7 +70,7 @@ def test_posts_carry_the_top_further_out(Y):
     from kotatsu import comfort
     P = Y[0]
     with_posts = comfort.top_lift(P, 0.0)[0]
-    P2 = params.tables(params.load())[0]
+    P2 = params.load()
     P2.yagura.corner_posts = False
     without = comfort.top_lift(P2, 0.0)[0]
     assert math.isfinite(with_posts) and with_posts > 1.5 * without

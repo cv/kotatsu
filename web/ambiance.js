@@ -490,7 +490,7 @@ function person(P) { // someone napping, posed and sized in Python (kotatsu/slee
 }
 
 /** Everything in the ambiance layer, placed around a table centred at (cx, cy) with its top surface at topZ. */
-export function ambiance({ cx, cy, topZ, floorZ, half, sleeper }) {
+export function ambiance({ cx, cy, topZ, floorZ, half }) {
   const size = 5200, tile = 1800, ftex = floorTexture(tile);
   ftex.repeat.set(size / tile, size / tile);            // plane UVs run 0..1, so repeat = tiles across
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat({ map: ftex, roughness: 0.55 }));
@@ -503,5 +503,5 @@ export function ambiance({ cx, cy, topZ, floorZ, half, sleeper }) {
   put(book(), 270 * k, -200 * k, -0.35);
   put(kyusu(), 235 * k, 200 * k, 2.6);
   put(yunomi(), 70 * k, 270 * k);
-  return { floor, onTop, under: sleeper ? [person(sleeper)] : [] };
+  return { floor, onTop, under: [] };
 }

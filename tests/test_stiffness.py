@@ -5,7 +5,7 @@ import pytest
 
 from kotatsu import params, stiffness
 
-P = params.tables(params.load())[0]
+P = params.load()
 
 
 @pytest.fixture(scope="module")

@@ -9,7 +9,7 @@ from kotatsu import build, cutlist, export, nest, params
 P = params.load()
 LAYOUTS = build.cached_layouts(P)          # same cache the build uses (keyed on source hash)
 CASES = [(k, name) for k, opts in LAYOUTS.items() for name in opts]
-PARTS = {k: cutlist.cut_list_all(P, copies=k) for k in LAYOUTS}
+PARTS = {k: cutlist.cut_list(P, copies=k) for k in LAYOUTS}
 PARTS1 = PARTS[min(PARTS)]
 
 

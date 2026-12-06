@@ -7,7 +7,7 @@ from kotatsu import comfort, loads, params
 
 @pytest.fixture
 def P():
-    return params.tables(params.load())[0]
+    return params.load()
 
 
 def _iso_ss(P):

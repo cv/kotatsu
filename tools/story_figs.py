@@ -83,7 +83,7 @@ def top_shapes():
 def deck_now():
     import sys; sys.path.insert(0, ".")
     from kotatsu import params, frame
-    p = params.tables(params.load())[0]
+    p = params.load()
     d = [pt for pt in frame.parts(p) if pt.name == "deck"][0].shape
     L = frame.layout(p)
     fig, ax = plt.subplots(figsize=(5, 5), dpi=110)

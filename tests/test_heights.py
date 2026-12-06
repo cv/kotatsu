@@ -3,7 +3,7 @@ import pytest
 
 from kotatsu import frame, heights, params
 
-P = params.tables(params.load())[0]
+P = params.load()
 
 
 def test_a_taller_frame_moves_everything_overhead_up():

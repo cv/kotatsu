@@ -31,31 +31,6 @@ def _clone(ns):
     return ns
 
 
-def table(p: SimpleNamespace, name: str) -> SimpleNamespace:
-    """Params for one table: the defaults with that [[tables]] entry's sections merged on top."""
-    for t in getattr(p, "tables", []):
-        if t.name == name:
-            break
-    else:
-        raise KeyError(f"no [[tables]] named {name!r}")
-    q = _clone(p)
-    for key, val in vars(t).items():
-        if isinstance(val, SimpleNamespace):
-            sec = getattr(q, key, None)
-            if sec is None:
-                setattr(q, key, _clone(val))
-            else:
-                for k, v in vars(val).items():
-                    setattr(sec, k, _clone(v))
-    q.table_name, q.table_label = t.name, getattr(t, "label", t.name)
-    return q
-
-
-def tables(p: SimpleNamespace) -> list[SimpleNamespace]:
-    return [table(p, t.name) for t in getattr(p, "tables", [])]
-
-
-
 def freeze(x):
     """Turn a params SimpleNamespace tree into a hashable nested tuple, for content-keyed memoization."""
     if isinstance(x, SimpleNamespace):

@@ -32,10 +32,10 @@ def slug(s: str) -> str:
 
 
 def layouts(p) -> dict[int, dict[str, nest.Nest]]:
-    """{sets: {"best mix" | "<size> only": Nest}} for every count in [layout].sets (copies of all [[tables]])."""
+    """{sets: {"best mix" | "<size> only": Nest}} for every count in [layout].sets (copies of the table)."""
     out = {}
     for k in p.layout.sets:
-        parts = cutlist.cut_list_all(p, copies=k)
+        parts = cutlist.cut_list(p, copies=k)
         opts = {}
         best = nest.plan(p, parts)
         if best is not None:
@@ -99,7 +99,7 @@ def bom_markdown(p, parts, lays) -> str:
     return f"""# Bill of materials (generated — do not edit)
 
 Material: {p.material.name}, {t:.0f} mm nominal ({p.material.t_min}–{p.material.t_max} mm accepted by every joint).
-Table: {", ".join(t.table_label for t in params.tables(p))}.
+Table: {p.table.label}.
 Top: one piece, {p.top.length:.0f} × {p.top.width:.0f} mm.
 
 | Part | Qty | Size (mm) | kg each | Cut length each (m) | Note |
@@ -128,7 +128,7 @@ Files: `out/dxf/sheets/<N>-set/<layout>/sheet-K-<size>.dxf` (upload) and `out/dx
 
 def main() -> None:
     p = params.load()
-    parts = cutlist.cut_list_all(p)
+    parts = cutlist.cut_list(p)
     import shutil
     shutil.rmtree(OUT / "dxf" / "parts", ignore_errors=True)
     for c in parts:

@@ -1,7 +1,7 @@
 """The design-space search (kotatsu/optimize.py): its pieces, without running the FEA."""
 from kotatsu import comfort, looks, optimize, params, price
 
-P = params.tables(params.load())[0]
+P = params.load()
 
 
 def test_knobs_cover_the_current_design():

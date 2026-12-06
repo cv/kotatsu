@@ -230,18 +230,15 @@ futon_d = 3048.0      # owner 2026-11: an oversized king quilt, 120 x 120 in, "w
 futon_spread_d = 2240.0  # ... folded and tucked so it doesn't spread so much (owner 2026-11): it drapes like a square this
                       #   size, its floor edge about the middle of the pillows (the 3-D view and the room plan use this)
 drape_k = 0.7         # footprint radius ~ futon radius - drape_k * (frame height + top): rough, futons slope out
-zabuton = [635.0, 635.0]  # owner 2026-10-20: square floor pillows, 25 x 25 in
-zabuton_h = 90.0      # pillow thickness (3-D view)
-zabuton_tuck = 317.5  # each pillow's inner edge sits this far under the futon's floor edge: the quilt covers about half of
-                      #   each pillow (owner 2026-11; was 150)
-rug_margin = 20.0     # ...and further in if needed, so every pillow (corners too) stays this far inside the rug
-zabuton_ramp = 80.0   # 3-D view: the futon eases from the floor onto a pillow over this distance
-seats = "set"         # floor seating in the 3-D view and the room plan: "set" (owner 2026-11: one long shikibuton through
-                      #   the legs and two square cushions, all seats; a planned custom order) or "zabuton" (four pillows)
-shikibuton = [635.0, 1905.0]  # the set's long mattress, 25 x 75 in (as asked of the maker, TODO-verify): it runs under the
-                      #   table between the legs, along x (the clear gap there is about 710 mm)
+zabuton_tuck = 317.5  # each cushion's inner edge sits this far under the futon's floor edge: the quilt covers about half
+                      #   of each cushion (owner 2026-11; was 150)
+rug_margin = 20.0     # ...and further in if needed, so every cushion (corners too) stays this far inside the rug
+zabuton_ramp = 80.0   # 3-D view: the futon eases from the floor onto a cushion over this distance
+seat_squash = 30.0    # how much a 4 in cushion or shikibuton squashes under a seated adult, mm (TODO-verify)
+shikibuton = [635.0, 1905.0]  # long mattress, 25 x 75 in (planned custom order, TODO-verify): runs under the table
+                      #   between the legs, along x (the clear gap there is about 710 mm)
 shikibuton_h = 102.0  # ... 4 in thick (owner 2026-11, was 3.5 in; TODO-verify with the maker)
-cushion = [610.0, 610.0]  # the set's two square cushions, 24 x 24 in, on the other two sides (TODO-verify)
+cushion = [610.0, 610.0]  # two square cushions, 24 x 24 in, on the other two sides (TODO-verify)
 cushion_h = 102.0
 
 rug_t = 10.0          # rug thickness (3-D view)
@@ -260,16 +257,13 @@ elbow_back = 70.0     # the right upper arm's angle from the feet direction (deg
 
 [layout]              # sheet nesting choices (kotatsu/cutlist.py, kotatsu/nest.py)
 frame_grain = "horizontal"  # frame parts keep their grain where it looks right (legs: up the leg); "free" = any rotation
-sets = [1]                  # cut layouts for this many copies of the whole set of [[tables]]
+sets = [1]                  # cut layouts for this many copies of the table
 
 [shipping]            # uMake's free shipping, as observed at checkout (docs/quote.md)
 box_max = 910.0       # longest box side, mm (a 91 cm box ships free; 87 cm parts + packing fit)
 packing = 50.0        # what the packing adds to the longest part's side, mm (the box check: part + this <= box_max)
 free_kg = 18.9        # heaviest order that shipped free for us (20.4 kg did not)
 
-# ------------------------------------------------------------------------------------------------
-# The table to build. (Earlier designs live in git history: the 1200 x 900 rectangle with decorative
-# seams at tag seams-archive; the slab-side frame and a splayed-leg yagura at tag frame-variants-archive.)
-[[tables]]
+[table]               # the one table to build (multi-table machinery archived at tag tables-archive)
 name = "yagura"
-label = "860 × 860 square, yagura frame with slim legs"
+label = "860 × 860 squircle, yagura frame with diagonal legs"

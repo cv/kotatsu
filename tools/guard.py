@@ -21,7 +21,7 @@ SNAP = ROOT / "out" / "guard.json"
 
 
 def state() -> dict:
-    p = params.tables(params.load())[0]
+    p = params.load()
     parts = {}
     for name, g, qty in price.parts(p):
         parts[name] = {"qty": qty, "area": round(g.area, 3), "bounds": [round(v, 3) for v in g.bounds],

@@ -124,7 +124,7 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from . import params
-    p = params.tables(params.load())[0]
+    p = params.load()
     L = {k: v for k, v in layout(p).items() if v}     # (empty layers left out of the picture)
     fig, axs = plt.subplots(1, len(L), figsize=(5 * len(L), 5.4))
     for ax, (name, gs) in zip(axs, L.items()):

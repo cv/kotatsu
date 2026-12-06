@@ -10,7 +10,7 @@ pytestmark = pytest.mark.slow
 
 @pytest.fixture(scope="module")
 def p():
-    return params.tables(params.load())[0]
+    return params.load()
 
 
 def test_mesh_area_and_embedded_patch():
@@ -52,7 +52,7 @@ def test_top_rejects_nonconverged_contact_reactions():
     Its active set cycles at this mesh; that is not a usable strength result.
     """
     from kotatsu import loads
-    p = params.tables(params.load())[0]
+    p = params.load()
     p.frame.overhang = 70.0
     pats = loads.cases(p)["beyond normal: an 80 kg adult sits on the middle of an edge (x1.5)"]
     with pytest.raises(RuntimeError, match="active set did not converge"):
@@ -82,7 +82,7 @@ def test_top_sitter_balances_and_holds(p):
     near_edge = r["corner_N"]["+-"] + r["corner_N"]["--"]
     assert near_edge > 0.9 * r["load_N"]                      # the far corners nearly lift
     q = params.load()                                          # the grillage at the same (thinnest) stock
-    q = params.tables(q)[0]
+    pass
     q.material.t_nominal = q.material.t_min
     g = loads.solve(q, [loads.self_weight(q)] + pats)
     assert r["sag_mm"] == pytest.approx(g.w_max, rel=0.2)

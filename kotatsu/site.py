@@ -114,22 +114,22 @@ def table_summary(tp, fd: dict, plan) -> dict:
     }
 
 
-def tables_data(p) -> list[dict]:
-    out = []
+def table_data(p) -> dict:
     best = cutbuild.cached_layouts(p).get(1, {}).get("best mix")
-    for tp in params.tables(p):
-        tb = top.build(tp)
-        fd = frame_data(tp)
-        out.append({"name": tp.table_name, "label": tp.table_label,
-                    "top": {"length": tp.top.length, "width": tp.top.width, "boards": [rings(b) for b in tb.boards]},
-                    "frame": fd, "summary": table_summary(tp, fd, best), "room3d": room.room3d(tp),
-                    "clear": heights.clearances(tp), "clips": heights.clips(tp),
-                    **({"compare": cmp} if not out and (cmp := compare.data(tp)) else {})})   # v1 next to it (the first table only)
-    return out
+    tb = top.build(p)
+    fd = frame_data(p)
+    from . import scenes
+    sc_data = scenes.scenes(p)
+    cmp = compare.data(p)
+    return {"name": p.table.name, "label": p.table.label,
+            "top": {"length": p.top.length, "width": p.top.width, "boards": [rings(b) for b in tb.boards]},
+            "frame": fd, "summary": table_summary(p, fd, best), "room3d": room.room3d(p, sc_data=sc_data),
+            "clear": heights.clearances(p), "clips": heights.clips(p, sc_data=sc_data),
+            **({"compare": cmp} if cmp else {})}
 
 
 def sheets_data(p) -> dict:
-    group = {c.name: c.group for c in cutlist.cut_list_all(p)}
+    group = {c.name: c.group for c in cutlist.cut_list(p)}
     out = {}
     for k, opts in cutbuild.cached_layouts(p).items():
         out[str(k)] = {}
@@ -249,7 +249,7 @@ def build(with_tests: bool = True, dev_mode: bool = False, tests_from: Path | No
         "pages": story(),
         "params": raw,
         "thickness": p.material.t_nominal,
-        "tables": tables_data(p),
+        "table": table_data(p),
         "room": room.room_data(p),
         "sheets": sheets_data(p),
         "tests": read_junit(tests_from) if tests_from is not None else (run_tests() if with_tests else None),

@@ -4,7 +4,7 @@ import numpy as np
 
 from kotatsu import fea_view, params
 
-P = params.tables(params.load())[0]
+P = params.load()
 
 
 def test_top_cases_data():

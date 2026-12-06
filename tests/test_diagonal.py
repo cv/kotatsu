@@ -8,7 +8,7 @@ from shapely.ops import unary_union
 
 from kotatsu import comfort, frame, params, stiffness, yagura
 
-P = params.tables(params.load())[0]
+P = params.load()
 L = frame.layout(P)
 D = SimpleNamespace(**{**vars(P.frame), **vars(P.yagura)})   # ear, head_slot, cross_w ... in one place
 PARTS = {pt.name: pt for pt in frame.parts(P)}

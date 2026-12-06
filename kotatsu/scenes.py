@@ -73,7 +73,7 @@ class Body:
 def floor_at(p, x: float, y: float, hidden=(), slide: float = 0.0) -> float:
     """What a foot rests on at (x, y): the top of a seat there, squashed (seat_squash), or the rug (z = 0)."""
     R = p.room
-    squash = getattr(R, "seat_squash", 30.0)
+    squash = R.seat_squash
     z = 0.0
     for i, st in enumerate(room.seats(p)):
         if i in hidden:

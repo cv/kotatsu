@@ -32,7 +32,7 @@ What this repo produces:
   and instructions override this design.
 - **Focus.** Keep only the design being built in the code. Archive alternatives with a git tag first, then
   delete them. (So far: `seams-archive`, `frame-variants-archive`, `options-archive`, `zaisu-archive`, `show-top-archive`
-  and `plus-legs-archive`.)
+  `plus-legs-archive` and `tables-archive`.)
 - **Indigenous designs.** Don't imitate them. Use them only if they come from, or are licensed by, an
   Indigenous artist.
 

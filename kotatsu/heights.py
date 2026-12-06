@@ -38,7 +38,7 @@ def clearances(q) -> dict:
     surf = L.H + q.room.futon_gap + q.material.t_nominal
     C = q.comfort
     H = q.sleeper.height
-    squash = getattr(q.room, "seat_squash", 30.0)
+    squash = q.room.seat_squash
     cushion = q.room.cushion_h - squash + q.room.rug_t
     elbow = 0.141 * H                                       # seated elbow height above the seat (Pheasant)
     lf = comfort.legs_forward(q, C.chair_seat_h)
@@ -137,7 +137,7 @@ def key() -> str:
 
 def _one(dz):
     from . import params
-    P = params.tables(params.load())[0]
+    P = params.load()
     return dz, export(P, dz)
 
 

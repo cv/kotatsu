@@ -45,7 +45,7 @@ def current_knobs(p) -> dict[str, float]:
 
 def design(knobs: dict[str, float]):
     """Fresh parameters with the knobs applied."""
-    p = params.tables(params.load())[0]
+    p = params.load()
     for k, v in knobs.items():
         sec, name = k.split(".")
         setattr(getattr(p, sec), name, float(v))
@@ -182,7 +182,7 @@ def _fea_all(rows: list[dict], workers: int, top_load, O) -> None:
 
 
 def run(samples: int | None = None, fea_budget: int | None = None, workers: int | None = None) -> dict:
-    p = params.tables(params.load())[0]
+    p = params.load()
     O = p.optimize
     samples = O.samples if samples is None else samples
     fea_budget = O.fea_budget if fea_budget is None else fea_budget

@@ -90,7 +90,7 @@ def solids(p, sc) -> list:
             g, h = prop_shape(q)
             out.append((q["kind"], "prism", (g, surf, surf + h)))
     from . import room
-    squash = getattr(p.room, "seat_squash", 30.0)
+    squash = p.room.seat_squash
     for i, st in enumerate(room.seats(p)):                 # the seats, below where a body sinks into them
         if i in sc.get("hide_seats", []):
             continue
