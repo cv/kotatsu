@@ -18,7 +18,7 @@ import math
 import numpy as np
 from shapely.geometry import box
 
-from . import comfort, frame, params, room, sleeper
+from . import body, comfort, frame, params, room, sleeper
 
 DIAMOND = [0.33, 0.25]     # the diamond's feet: how far forward (x stature), and how much the knees lift (pole);
                            #   0.27 put a knee into the reader, higher knees pushed the sitter 40 cm back
@@ -51,25 +51,6 @@ def _reach(a: np.ndarray, t: np.ndarray, la: float, lb: float, pole: np.ndarray)
     return _ik(a, end, la, lb, pole), end
 
 
-class Body:
-    """Collects one figure's parts (the sleeper's schema), with the sleeper's proportions and girths."""
-
-    def __init__(self, p):
-        self.H = p.sleeper.height
-        self.g = sleeper.girth(p)
-        self.parts: list[dict] = []
-
-    def cap(self, a, b, r, mat):
-        self.parts.append({"kind": "capsule", "a": [float(v) for v in a], "b": [float(v) for v in b], "r": float(r), "mat": mat})
-
-    def ell(self, c, r, mat, yaw=0.0, pitch=0.0):
-        """An ellipsoid turned yaw about z, its long (x) axis then tilted pitch above the horizontal."""
-        q = {"kind": "ellipsoid", "c": [float(v) for v in c], "r": [float(v) for v in r], "yaw": float(yaw), "mat": mat}
-        if abs(pitch) > 1e-6:
-            q["pitch"] = float(pitch)
-        self.parts.append(q)
-
-
 def floor_at(p, x: float, y: float, hidden=(), slide: float = 0.0) -> float:
     """What a foot rests on at (x, y): the top of a seat there, squashed (seat_squash), or the rug (z = 0)."""
     R = p.room
@@ -91,33 +72,33 @@ def seated(p, seat, seat_z: float, facing: float, legs: str, hands: tuple, lean:
     (cross-legged) or "forward" (out under the table, heels on the floor), hands = (left, right) wrist targets in the
     person's own frame, (forward, to their right, height above the floor), lean = how far the shoulders sit back of the
     hips (mm, a zaisu's backrest)."""
-    B = Body(p)
-    H, g = B.H, B.g
+    B = body.Builder(p.sleeper.height, sleeper.girth(p))
+    H, g, M = B.H, B.g, body.SEGMENTS
     f = _v(math.cos(facing), math.sin(facing), 0.0)              # forward, towards the table
     r = _v(math.sin(facing), -math.cos(facing), 0.0)             # the person's right
     z = _v(0, 0, 1)
     s = _v(seat[0], seat[1], seat_z)
     yaw = facing
     pelvis = s + z * (0.085 * H - 15.0)                         # sunk 15 mm into the seat
-    B.ell(pelvis, (0.061 * H * g, 0.097 * H * g, 0.085 * H), "pants", yaw)
+    B.ell("hips", pelvis, (M["pelvis_r"][0] * H * g, M["pelvis_r"][1] * H * g, M["pelvis_r"][2] * H), "pants", yaw)
     chest = s + z * 0.25 * H - f * lean * 0.6
-    B.ell(chest, (0.069 * H * g, 0.105 * H * g, 0.13 * H), "top", yaw)
+    B.ell("torso", chest, (M["chest_r"][0] * H * g, M["chest_r"][1] * H * g, M["chest_r"][2] * H), "top", yaw)
     head = s + z * 0.46 * H - f * lean + f * 0.015 * H
-    B.cap(s + z * 0.36 * H - f * lean * 0.8, head - z * 0.03 * H, 0.03 * H * g, "skin")
-    B.ell(head, (0.055 * H, 0.044 * H, 0.064 * H), "head", yaw)       # "head": skin, with the hair painted on (web/ambiance.js)
-    upper, fore, hand = 0.186 * H, 0.146 * H, 0.108 * H
+    B.cap("neck", s + z * 0.36 * H - f * lean * 0.8, head - z * 0.03 * H, M["r_neck"] * H * g, "skin")
+    B.ell("head", head, tuple(v * H for v in M["head_r"]), "head", yaw)
+    upper, fore, hand = M["upper_arm"] * H, M["forearm"] * H, M["hand"] * H
     for side, tgt in ((-1, hands[0]), (1, hands[1])):          # left (-r), right (+r)
         sh = s + z * 0.33 * H - f * lean + r * side * 0.11 * H
         t3 = s + f * tgt[0] + r * tgt[1]
         t3[2] = tgt[2]
         el, wr = _reach(sh, t3, upper, fore, -z + r * side * 0.8 - f * 0.4)
-        B.cap(sh, el, 0.026 * H * g, "top")
-        B.cap(el, wr, 0.020 * H * g, "top")
+        B.cap("arm", sh, el, M["r_upper"] * H * g, "top")
+        B.cap("arm", el, wr, M["r_fore"] * H * g, "top")
         d = wr - el
         d[2] = 0.0                                              # the hand lies flat, at the wrist's height
         d = d / np.linalg.norm(d)
-        B.ell(wr + d * 0.45 * hand, (0.5 * hand, 0.026 * H, 0.012 * H), "skin", math.atan2(d[1], d[0]))
-    thigh, shank, foot = 0.245 * H, 0.246 * H, 0.152 * H
+        B.ell("hand", wr + d * 0.45 * hand, (0.5 * hand, M["hand_r"][1] * H, M["hand_r"][2] * H), "skin", math.atan2(d[1], d[0]))
+    thigh, shank, foot = M["thigh"] * H, M["shank"] * H, M["foot"] * H
     for side in (-1, 1):
         hip = s + z * 0.045 * H + r * side * 0.05 * H
         if legs == "cross":                                     # the ankle tucks under the other thigh
@@ -140,8 +121,8 @@ def seated(p, seat, seat_z: float, facing: float, legs: str, hands: tuple, lean:
             kn, ank = _reach(hip, ank_t, thigh, shank, z + f * 0.2)
             toe = f * 0.9 + z                                   # relaxed, about 48 deg up: the toes about 220 mm high
             toe = toe / np.linalg.norm(toe)
-        B.cap(hip, kn, 0.040 * H * g, "pants")
-        B.cap(kn, ank, 0.026 * H * g, "pants")
+        B.cap("leg", hip, kn, M["r_thigh"] * H * g, "pants")
+        B.cap("leg", kn, ank, M["r_shank"] * H * g, "pants")
         _foot(B, ank, toe, foot, H)
     return B.parts
 
@@ -156,12 +137,12 @@ def _foot(B, ank, toe, L: float, H: float) -> None:
     yaw, pitch = math.atan2(t[1], t[0]), math.asin(max(-1.0, min(1.0, float(t[2]))))
     for x, rx, ry, rz in ((0.05, 0.29, 0.022, 0.022), (0.44, 0.33, 0.028, 0.012)):
         c = ank + t * x * L + n * (rz * H - 0.03 * H)         # each part's underside on the sole
-        B.ell(c, (rx * L, ry * H, rz * H), "socks", yaw, pitch)
+        B.ell("foot", c, (rx * L, ry * H, rz * H), "socks", yaw, pitch)
 
 
 def hands_of(parts: list[dict]) -> np.ndarray:
     """The midpoint of a seated person's two hands (the flat skin ellipsoids seated() draws past the wrists)."""
-    hs = [q["c"] for q in parts if q["kind"] == "ellipsoid" and q["mat"] == "skin" and q["r"][2] < q["r"][1] * 0.6]
+    hs = [q["c"] for q in parts if q["name"] == "hand"]
     if len(hs) != 2:
         raise ValueError(f"expected two hands, found {len(hs)}")
     return (np.array(hs[0]) + np.array(hs[1])) / 2
@@ -169,7 +150,7 @@ def hands_of(parts: list[dict]) -> np.ndarray:
 
 def held_in(kind: str, parts: list[dict], hand: int, up: float, yaw: float = 0.0) -> dict:
     """Something resting on one hand (0 = left, 1 = right), its base `up` mm above the hand's centre."""
-    hs = [q for q in parts if q["kind"] == "ellipsoid" and q["mat"] == "skin" and q["r"][2] < q["r"][1] * 0.6]
+    hs = [q for q in parts if q["name"] == "hand"]
     c = hs[hand]["c"]
     return {"kind": kind, "pos": [float(c[0]), float(c[1]), float(c[2] + up)], "yaw": float(yaw)}
 
@@ -208,7 +189,7 @@ def zaisu_for(parts: list[dict], seat_h: float) -> dict:
     face = np.array([Z["back_x"] + Z["back_t"] / 2 * math.cos(a), seat_h + Z["back_zc"] + Z["back_t"] / 2 * math.sin(a)])
     reach = []                                                  # per torso ellipsoid: its rearmost extent along -n
     for q in parts:
-        if q["kind"] == "ellipsoid" and q["mat"] in ("top", "pants"):
+        if q["name"] in ("torso", "hips"):
             (_, cy, cz), (rx, _, rz) = q["c"], q["r"]
             reach.append(cy * n[0] + cz * n[1] - math.hypot(rx * n[0], rz * n[1]))
     y = (min(reach) - face @ n) / n[0]
@@ -242,10 +223,10 @@ def cat_parts(pos, yaw: float, pose: dict) -> list[dict]:
     f = np.array([math.cos(yaw), math.sin(yaw)])
     side = np.array([-f[1], f[0]])
     W = lambda xz, y=0.0: [pos[0] + f[0] * xz[0] + side[0] * y, pos[1] + f[1] * xz[0] + side[1] * y, pos[2] + xz[1]]
-    out = [{"kind": "capsule", "a": W(pose["hip"]), "b": W(pose["sh"]), "r": C["torso_r"], "mat": "fur"},
-           {"kind": "ellipsoid", "c": W(pose["head"]), "r": list(C["head"]), "yaw": yaw, "mat": "fur"}]
+    out = [{"name": "body", "kind": "capsule", "a": W(pose["hip"]), "b": W(pose["sh"]), "r": C["torso_r"], "mat": "fur"},
+           {"name": "head", "kind": "ellipsoid", "c": W(pose["head"]), "r": list(C["head"]), "yaw": yaw, "mat": "fur"}]
     for s in (-1, 1):
-        out.append({"kind": "capsule", "a": W(pose["sh"], s * C["paw_y"]), "b": W(pose["paw"], s * C["paw_y"]), "r": C["leg_r"], "mat": "fur"})
+        out.append({"name": "leg", "kind": "capsule", "a": W(pose["sh"], s * C["paw_y"]), "b": W(pose["paw"], s * C["paw_y"]), "r": C["leg_r"], "mat": "fur"})
     return out
 
 
@@ -285,7 +266,7 @@ def place_cat(p, q: dict, cloth) -> dict:
 
 def legs_of(parts: list[dict]) -> list[dict]:
     """The parts the quilt lies over: legs and feet (the torso comes up through the quilt, as at a real kotatsu)."""
-    return [q for q in parts if q["mat"] in ("pants", "socks") and not (q["kind"] == "ellipsoid" and q["mat"] == "pants")]
+    return [q for q in parts if q["name"] in ("leg", "foot")]
 
 
 @params.memo(32)

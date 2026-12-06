@@ -155,29 +155,16 @@ def into_tabletop(p, parts) -> float:
 
 
 def part_name(q) -> str:
-    """A body part's plain name, from what scenes.py and sleeper.py make it of."""
-    m, k = q["mat"], q["kind"]
-    if m == "fur":
-        return "body"
-    if m == "socks":
-        return "foot"
-    if m == "pants":
-        return "hips" if k == "ellipsoid" else "leg"
-    if m == "top":
-        return "torso" if k == "ellipsoid" else "arm"
-    if m == "head":
-        return "head"
-    if m == "skin" and k == "ellipsoid":
-        return "hand" if q["r"][2] < q["r"][1] * 0.6 else "head"
-    return "head" if m == "hair" else m
+    """A body part's explicit name (kotatsu/body.py)."""
+    return q["name"]
 
 
 def _curled_cat_parts(x: float, y: float, z: float, yaw: float) -> list[dict]:
     C = scenes.PROPS_SPEC["cat_curled"]
     R = lambda u, v: (x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw))
     bc, hc = C["body_c"], C["head_c"]
-    return [{"kind": "ellipsoid", "c": [*R(bc[0], bc[1]), z + bc[2]], "r": list(C["body_r"]), "yaw": yaw, "mat": "fur"},
-            {"kind": "ellipsoid", "c": [*R(hc[0], hc[1]), z + hc[2]], "r": list(C["head_r"]), "yaw": yaw, "mat": "fur"}]
+    return [{"name": "body", "kind": "ellipsoid", "c": [*R(bc[0], bc[1]), z + bc[2]], "r": list(C["body_r"]), "yaw": yaw, "mat": "fur"},
+            {"name": "head", "kind": "ellipsoid", "c": [*R(hc[0], hc[1]), z + hc[2]], "r": list(C["head_r"]), "yaw": yaw, "mat": "fur"}]
 
 
 def cats(p, sc) -> tuple[list[list[dict]], object]:

@@ -57,7 +57,7 @@ def test_the_cat_fits_under_the_heater(SC, SCENE_SOLIDS):
 def test_the_zaisu_sitter_stops_short_of_the_heater_ring(P, SC):
     """Legs out on the zaisu: the knees stay out of the ring's reach (comfort.mid_side_opening from the edge)."""
     w = SC["working, legs out"]["people"][0]
-    legs = [q for q in w if q["kind"] == "capsule" and q["mat"] == "pants"]
+    legs = [q for q in w if q["name"] == "leg"]
     knees = [legs[0]["b"], legs[2]["b"]]                     # hip -> knee, knee -> ankle, for each leg
     edge = P.top.length / 2
     for k in knees:
@@ -70,11 +70,10 @@ def test_held_things_sit_in_the_hands(SC):
         for h in sc["held"]:
             near = []
             for ps in sc["people"]:
-                try:
-                    c = scenes.hands_of(ps)
-                except ValueError:
-                    continue                                 # the napper has no seated hands
-                hs = [np.array(q["c"]) for q in ps if q["kind"] == "ellipsoid" and q["mat"] == "skin" and q["r"][2] < q["r"][1] * 0.6]
+                if name == "napping" and ps is sc["people"][0]:
+                    continue                                 # the napper holds nothing
+                c = scenes.hands_of(ps)
+                hs = [np.array(q["c"]) for q in ps if q["name"] == "hand"]
                 for at in (c, *hs):                          # between both hands, or resting on one
                     near.append(float(np.linalg.norm(np.array(h["pos"][:2]) - at[:2])))
             assert near and min(near) < 1.0, f"{name}: the {h['kind']} isn't in anyone's hands"
@@ -103,7 +102,7 @@ def test_the_zaisu_sitter_leans_on_its_back(SC):
         sc = SC[name]
         (z,) = [q for q in sc["props"] if q["kind"] == "zaisu"]
         w = sc["people"][0]
-        pts = np.vstack([clipping.fill(q) for q in w if q["kind"] == "ellipsoid" and q["mat"] in ("top", "pants")])
+        pts = np.vstack([clipping.fill(q) for q in w if q["name"] in ("torso", "hips")])
         xs, y, zs = clipping.zaisu_back_local(z, pts)
         Z = scenes.ZAISU
         band = (np.abs(y) < Z["back_w"] / 2) & (np.abs(zs) < Z["back_h"] / 2)
@@ -117,3 +116,9 @@ def test_every_emitted_prop_has_a_python_spec(SC):
             assert q["kind"] in scenes.PROPS_SPEC["top"], f"{name}: top prop {q['kind']} missing from PROPS_SPEC"
         for q in sc["props"]:
             assert q["kind"] in scenes.PROPS_SPEC, f"{name}: floor prop {q['kind']} missing from PROPS_SPEC"
+
+
+def test_every_body_part_has_an_explicit_name(SC):
+    for name, sc in SC.items():
+        for ps in sc["people"]:
+            assert all(isinstance(q.get("name"), str) and q["name"] for q in ps), f"{name}: unnamed body part"
