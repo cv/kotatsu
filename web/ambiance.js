@@ -197,12 +197,12 @@ function book() {
   return g;
 }
 
-function catHead() { // the tabby's head, facing -y: big and round (that's most of the cute), ears, sleepy smile
+function catHead(headR = [84, 78, 70]) { // the tabby's head, facing -y: big and round (that's most of the cute), ears, sleepy smile
   const g = new THREE.Group();
   const add = (geo, m, [x, y, z], [sx, sy, sz] = [1, 1, 1]) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; };
   const cream = mat({ color: 0xf7e6cc, roughness: 0.95 });
   const headGeo = new THREE.SphereGeometry(1, 48, 32); headGeo.rotateX(Math.PI / 2);
-  add(headGeo, mat({ map: headFur(), roughness: 0.95 }), [0, 0, 0], [84, 78, 70]);
+  add(headGeo, mat({ map: headFur(), roughness: 0.95 }), [0, 0, 0], headR);
   const ear = mat({ color: 0xd8915a, roughness: 0.95 }), inner = mat({ color: 0xf0aaa4, roughness: 0.9 });
   for (const s of [-1, 1]) {
     const e = new THREE.Group(); e.position.set(s * 46, 4, 54); e.rotation.set(-0.2, s * 0.5, 0);   // (owner 2026-11: bigger ears)
@@ -231,16 +231,16 @@ function catHead() { // the tabby's head, facing -y: big and round (that's most 
   return g;
 }
 
-function cat() { // a curled-up orange tabby (~7 kg) asleep in the warm: chin on paws, tail round the front
+function cat(C = { body_c: [0, 0, 86], body_r: [205, 160, 92], head_c: [140, -108, 66], head_r: [84, 78, 70] }) { // a curled-up orange tabby (~7 kg)
   const g = new THREE.Group();
   const add = (geo, m, [x, y, z], [sx, sy, sz] = [1, 1, 1]) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; };
   const cream = mat({ color: 0xf7e6cc, roughness: 0.95 });
   // body: a soft loaf, poles along the spine so the stripes ring it
   const body = new THREE.SphereGeometry(1, 64, 40); body.rotateZ(-Math.PI / 2);
-  add(body, mat({ map: bodyFur(), roughness: 0.95 }), [0, 0, 86], [205, 160, 92]);
+  add(body, mat({ map: bodyFur(), roughness: 0.95 }), C.body_c, C.body_r);
   // head: big and round, resting low at the front right
-  const H = [140, -108, 66];
-  const head = catHead(); head.position.set(...H); g.add(head);
+  const H = C.head_c;
+  const head = catHead(C.head_r); head.position.set(...H); g.add(head);
   for (const s of [-1, 1]) add(new THREE.SphereGeometry(1, 24, 16), cream, [H[0] + s * 30, H[1] - 66, 16], [24, 36, 16]); // front paws
   // tail: tapered tube from the rump round the front, tip by the paws
   const path = new THREE.CatmullRomCurve3([[-195, 40, 36], [-222, -50, 28], [-170, -140, 22], [-60, -192, 19],
@@ -257,12 +257,12 @@ function cat() { // a curled-up orange tabby (~7 kg) asleep in the warm: chin on
   return shadowed(g);
 }
 
-function catReach(pose) { // the same ~7 kg tabby up on its hind legs, front paws on the table's edge
+function catReach(pose, C = { torso: 330, torso_r: 92, leg_r: 19, paw_y: 34, head: [84, 78, 70] }) { // the same ~7 kg tabby up on its hind legs, front paws on the table's edge
   // pose (kotatsu/scenes.py cat_reach_pose): hips, shoulders, paws and head in its own (forward, up) frame from
   // its hind feet; Python places it clear of the quilt and the tabletop, and this only draws it.
   const g = new THREE.Group();
   const fur = mat({ map: bodyFur(), roughness: 0.95 }), cream = mat({ color: 0xf7e6cc, roughness: 0.95 });
-  const V2 = ([x, z]) => new THREE.Vector2(x, z), LT = 330;
+  const V2 = ([x, z]) => new THREE.Vector2(x, z), LT = C.torso;
   const hip = V2(pose.hip), sh = V2(pose.sh), paw = V2(pose.paw);
   const v3 = (p, y = 0) => new THREE.Vector3(p.x, y, p.y);
   const seg = (a3, b3, r, m) => {                    // a capsule between two points
@@ -271,13 +271,13 @@ function catReach(pose) { // the same ~7 kg tabby up on its hind legs, front paw
     return c;
   };
   const body = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), fur);  // the torso, hips to shoulders
-  body.scale.set(LT / 2 + 40, 92, 92); body.position.copy(v3(hip.clone().add(sh).multiplyScalar(0.5)));   // as long as the curled cat's loaf, as round
+  body.scale.set(LT / 2 + 40, C.torso_r, C.torso_r); body.position.copy(v3(hip.clone().add(sh).multiplyScalar(0.5)));   // as long as the curled cat's loaf, as round
   body.rotation.y = -Math.atan2(sh.y - hip.y, sh.x - hip.x); g.add(body);
   const hc = v3(V2(pose.head));
-  const head = catHead(); head.position.copy(hc); head.rotation.z = Math.PI / 2; g.add(head);   // the curled cat's head, facing forward (+x)
+  const head = catHead(C.head); head.position.copy(hc); head.rotation.z = Math.PI / 2; g.add(head);   // the curled cat's head, facing forward (+x)
   for (const s of [-1, 1]) {
-    const shY = s * 34;
-    g.add(seg(v3(sh, shY), v3(paw, shY), 19, fur));                                   // a foreleg
+    const shY = s * C.paw_y;
+    g.add(seg(v3(sh, shY), v3(paw, shY), C.leg_r, fur));                                   // a foreleg
     const toe = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), cream); toe.scale.set(36, 24, 16); toe.position.copy(v3(paw, shY)).add(new THREE.Vector3(10, 0, 4)); g.add(toe);
     const haunch = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), fur); haunch.scale.set(70, 38, 72); haunch.position.set(-15, s * 48, 95); g.add(haunch);
     g.add(seg(new THREE.Vector3(-20, s * 48, 70), new THREE.Vector3(10, s * 46, 18), 17, fur));   // a hind leg
@@ -402,26 +402,27 @@ function bookOpen() { // an open paperback held up to read: pages facing the rea
   const h = new THREE.Group(); h.add(g); return shadowed(h);
 }
 
-function zaisu(seatH) { // a legless chair: a cushioned seat seatH high (sat on) and a reclined back, facing +x
+function zaisu(seatH, Z = { seat_w: 440, seat_d: 440, cushion_w: 430, cushion_h: 90, back_x: -210, back_t: 70, back_w: 430, back_h: 480, back_zc: 200, recline: 0.28 }) {
   const g = new THREE.Group(), fabric = mat({ color: 0x3a3d42, roughness: 0.9 }), base = mat({ color: 0x23252a, roughness: 0.8 });
-  const b = new THREE.Mesh(new RoundedBoxGeometry(440, 440, seatH - 60, 2, 10), base); b.position.z = (seatH - 60) / 2; g.add(b);
-  const c = new THREE.Mesh(new RoundedBoxGeometry(430, 430, 90, 3, 30), fabric); c.position.z = seatH - 15; g.add(c);
-  const back = new THREE.Mesh(new RoundedBoxGeometry(70, 430, 480, 3, 25), fabric);
-  back.position.set(-210, 0, seatH + 200); back.rotation.y = -0.28; g.add(back);   // kotatsu/scenes.py ZAISU must match
+  const bh = Math.max(10, seatH - 60);
+  const b = new THREE.Mesh(new RoundedBoxGeometry(Z.seat_w, Z.seat_d, bh, 2, 10), base); b.position.z = bh / 2; g.add(b);
+  const c = new THREE.Mesh(new RoundedBoxGeometry(Z.cushion_w, Z.cushion_w, Z.cushion_h, 3, 30), fabric); c.position.z = seatH - 15; g.add(c);
+  const back = new THREE.Mesh(new RoundedBoxGeometry(Z.back_t, Z.back_w, Z.back_h, 3, 25), fabric);
+  back.position.set(Z.back_x, 0, seatH + Z.back_zc); back.rotation.y = -Z.recline; g.add(back);
   return shadowed(g);
 }
 
-const PROPS = { cat_curled: () => cat(), card_pile: (q) => cardPile(!!q.spread), card_fan: () => cardFan(), sushi, plate, chopsticks, bowl,
+const PROPS = { cat_curled: (q, sp) => cat(sp?.cat_curled), card_pile: (q) => cardPile(!!q.spread), card_fan: () => cardFan(), sushi, plate, chopsticks, bowl,
   kyusu: () => kyusu(), yunomi: () => yunomi(), laptop_stand: laptopStand, keyboard, mouse, book_open: bookOpen };
 
 /** One scene's things (kotatsu/scenes.py places them all): people, props on the floor and the top, things held. */
-export function sceneLayer(S, { topZ, edgeX }) {
+export function sceneLayer(S, { topZ, edgeX, spec }) {
   const out = { people: (S.people || []).map((P) => person({ parts: P })), floor: [], top: [], held: [] };
   for (const q of S.props || []) {
     let o;
-    if (q.kind === "zaisu") o = zaisu(q.seat_h);
-    else if (q.kind === "cat_reach") o = catReach(q.pose);
-    else o = PROPS[q.kind]?.(q);
+    if (q.kind === "zaisu") o = zaisu(q.seat_h, spec?.zaisu);
+    else if (q.kind === "cat_reach") o = catReach(q.pose, spec?.cat_reach);
+    else o = PROPS[q.kind]?.(q, spec);
     if (!o) continue;
     o.position.set(...q.pos); o.rotation.z = q.yaw || 0; out.floor.push(o);
   }

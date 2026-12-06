@@ -109,3 +109,11 @@ def test_the_zaisu_sitter_leans_on_its_back(SC):
         band = (np.abs(y) < Z["back_w"] / 2) & (np.abs(zs) < Z["back_h"] / 2)
         gap = float((xs[band] - Z["back_t"] / 2).min())
         assert -4.0 <= gap <= 4.0, f"{name}: the back is {gap:.0f} mm from the backrest"
+
+
+def test_every_emitted_prop_has_a_python_spec(SC):
+    for name, sc in SC.items():
+        for q in sc["top"]:
+            assert q["kind"] in scenes.PROPS_SPEC["top"], f"{name}: top prop {q['kind']} missing from PROPS_SPEC"
+        for q in sc["props"]:
+            assert q["kind"] in scenes.PROPS_SPEC, f"{name}: floor prop {q['kind']} missing from PROPS_SPEC"

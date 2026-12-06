@@ -17,10 +17,7 @@ from shapely.geometry import Point, box
 
 from . import frame, scenes, top as T
 
-# footprints (half-sizes or radius, mm) and heights above the tabletop, as web/ambiance.js draws them
-PROP = {"sushi": ("box", 190, 95, 68), "plate": ("circle", 85, 0, 14), "chopsticks": ("box", 120, 15, 10),
-        "kyusu": ("circle", 75, 0, 95), "yunomi": ("circle", 36, 0, 70), "keyboard": ("box", 220, 65, 20),
-        "mouse": ("circle", 35, 0, 30), "card_pile": ("circle", 70, 0, 14), "laptop_stand": ("box", 140, 125, 330)}
+PROP = scenes.PROPS_SPEC["top"]                  # single source of truth shared with web/ambiance.js
 STEP = 6.0       # grid spacing for the points inside each body part (mm)
 SINK = 25.0      # how far a body may sink into a squashed seat (hips, a heel) before it counts as clipping
 
@@ -175,6 +172,14 @@ def part_name(q) -> str:
     return "head" if m == "hair" else m
 
 
+def _curled_cat_parts(x: float, y: float, z: float, yaw: float) -> list[dict]:
+    C = scenes.PROPS_SPEC["cat_curled"]
+    R = lambda u, v: (x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw))
+    bc, hc = C["body_c"], C["head_c"]
+    return [{"kind": "ellipsoid", "c": [*R(bc[0], bc[1]), z + bc[2]], "r": list(C["body_r"]), "yaw": yaw, "mat": "fur"},
+            {"kind": "ellipsoid", "c": [*R(hc[0], hc[1]), z + hc[2]], "r": list(C["head_r"]), "yaw": yaw, "mat": "fur"}]
+
+
 def cats(p, sc) -> tuple[list[list[dict]], object]:
     """The scene's cats as bodies (lists of parts), and the quilt's height function if a cat stands on it."""
     out, cloth = [], None
@@ -189,14 +194,12 @@ def cats(p, sc) -> tuple[list[list[dict]], object]:
                 x, y, z = placed["pos"]
                 yaw = placed.get("yaw", 0.0)
                 R = lambda u, v: (x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw))
-                out.append([{"kind": "ellipsoid", "c": [x, y, z + 86.0], "r": [205.0, 160.0, 92.0], "yaw": yaw, "mat": "fur"},
-                            {"kind": "ellipsoid", "c": [*R(140.0, -108.0), z + 66.0], "r": [84.0, 78.0, 70.0], "yaw": yaw, "mat": "fur"}])
+                out.append(_curled_cat_parts(x, y, z, yaw))
         elif q["kind"] == "cat_curled":                      # web/ambiance.js cat(): the loaf and the head
             x, y, z = q["pos"]
             yaw = q.get("yaw", 0.0)
             R = lambda u, v: (x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw))
-            out.append([{"kind": "ellipsoid", "c": [x, y, z + 86.0], "r": [205.0, 160.0, 92.0], "yaw": yaw, "mat": "fur"},
-                        {"kind": "ellipsoid", "c": [*R(140.0, -108.0), z + 66.0], "r": [84.0, 78.0, 70.0], "yaw": yaw, "mat": "fur"}])
+            out.append(_curled_cat_parts(x, y, z, yaw))
     return out, cloth
 
 

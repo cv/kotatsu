@@ -240,7 +240,7 @@ def room3d(p, n: int = 61, sc_data: dict | None = None) -> dict:
     out = {"rug": {"center": [cx, cy], "d": R.rug_d, "t": R.rug_t}, "seats": seats_}
     from . import scenes as sc
     W = lambda v: [round(v[0] + cx, 1), round(v[1] + cy, 1), *([round(v[2], 1)] if len(v) > 2 else [])]
-    out["scenes"], out["scene_order"], out["scene_default"] = {}, sc.ORDER, sc.DEFAULT
+    out["scenes"], out["scene_order"], out["scene_default"], out["props_spec"] = {}, sc.ORDER, sc.DEFAULT, sc.PROPS_SPEC
     for name, S in (sc.scenes(p) if sc_data is None else sc_data).items():
         f, cloth = scene_cloth(p, S, n)
         props = []

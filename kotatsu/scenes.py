@@ -180,9 +180,23 @@ def held(kind: str, parts: list[dict], facing: float, up: float) -> dict:
     return {"kind": kind, "pos": [float(c[0]), float(c[1]), float(c[2] + up)], "yaw": float(facing)}
 
 
-ZAISU = {"back_x": -210.0, "back_t": 70.0, "back_w": 430.0, "back_h": 480.0, "back_zc": 200.0, "recline": 0.28}
-# web/ambiance.js's zaisu: the backrest's centre (behind the seat's centre, above the seat), its size, and how far
-# (radians) it leans back
+PROPS_SPEC = {
+    # Single source of truth for prop, furniture and cat sizes (mm / radians). Shipped to web/ambiance.js via
+    # room3d["props_spec"] so Python (clipping) and JS (drawing) never drift apart.
+    "zaisu": {"seat_w": 440.0, "seat_d": 440.0, "cushion_w": 430.0, "cushion_h": 90.0,
+              "back_x": -210.0, "back_t": 70.0, "back_w": 430.0, "back_h": 480.0, "back_zc": 200.0, "recline": 0.28},
+    "cat_curled": {"body_c": [0.0, 0.0, 86.0], "body_r": [205.0, 160.0, 92.0],
+                   "head_c": [140.0, -108.0, 66.0], "head_r": [84.0, 78.0, 70.0]},
+    "cat_reach": {"hip_h": 130.0, "torso": 330.0, "torso_r": 92.0, "foreleg": 170.0, "leg_r": 19.0, "paw_y": 34.0,
+                  "head": [84.0, 78.0, 70.0], "head_at": [70.0, 105.0]},
+    # Tabletop prop footprints (kind, half_x or radius, half_y, height above tabletop)
+    "top": {"sushi": ["box", 190.0, 95.0, 68.0], "plate": ["circle", 85.0, 0.0, 14.0],
+            "chopsticks": ["box", 120.0, 15.0, 10.0], "kyusu": ["circle", 75.0, 0.0, 95.0],
+            "yunomi": ["circle", 36.0, 0.0, 70.0], "keyboard": ["box", 220.0, 65.0, 20.0],
+            "mouse": ["circle", 35.0, 0.0, 30.0], "card_pile": ["circle", 70.0, 0.0, 14.0],
+            "laptop_stand": ["box", 140.0, 125.0, 330.0]},
+}
+ZAISU = PROPS_SPEC["zaisu"]
 
 
 def zaisu_for(parts: list[dict], seat_h: float) -> dict:
@@ -201,8 +215,7 @@ def zaisu_for(parts: list[dict], seat_h: float) -> dict:
     return {"kind": "zaisu", "pos": [0.0, float(y), 0.0], "yaw": math.pi / 2, "seat_h": seat_h}
 
 
-CAT = {"hip_h": 130.0, "torso": 330.0, "torso_r": 92.0, "foreleg": 170.0, "leg_r": 19.0, "paw_y": 34.0,
-       "head": (84.0, 78.0, 70.0), "head_at": (70.0, 105.0)}
+CAT = PROPS_SPEC["cat_reach"]
 # the reaching tabby (web/ambiance.js catReach draws it from these): hips above the hind feet, torso and foreleg
 # lengths, the head (the curled cat's) ahead of and above the shoulders
 
