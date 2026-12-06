@@ -17,7 +17,7 @@ DUMP = """
 import json, sys
 sys.path.insert(0, sys.argv[1])
 from kotatsu import params, frame, top
-P = params.load()
+P = params.tables(params.load())[0] if hasattr(params, 'tables') else params.load()
 parts = {pt.name: (pt.shape.wkt, pt.qty) for pt in frame.parts(P)}
 parts["top"] = (top.build(P).outline.wkt, 1)
 rho = P.material.density_kg_m3 * P.material.t_nominal / 1e9
