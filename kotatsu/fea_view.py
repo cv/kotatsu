@@ -16,13 +16,10 @@ from pathlib import Path
 
 import numpy as np
 
-from . import fea, params, yagura
+from . import cache, fea, params, yagura
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "fea.json"
-SRC = ["kotatsu/params.py", "kotatsu/fea.py", "kotatsu/fea_view.py", "kotatsu/yagura.py",
-       "kotatsu/frame.py", "kotatsu/top.py", "kotatsu/geom.py", "kotatsu/comfort.py", "kotatsu/loads.py",
-       "kotatsu/stiffness.py"]
 VIEW_H = {"top": 28.0, "deck": 12.0, "leg": 4.0}     # element sizes for the view (coarser than the checks)
 
 
@@ -30,16 +27,8 @@ IGNORED = ("room", "layout", "shipping")   # params.toml sections the FEA never 
 
 
 def key() -> str:
-    """Hash of what the results depend on: the code in SRC and params.toml without IGNORED (the rug, the
-    sheet layout and shipping don't change how anything bends)."""
-    import tomllib
-    h = hashlib.sha1()
-    for f in SRC:
-        h.update((ROOT / f).read_bytes())
-    with open(ROOT / "params.toml", "rb") as fh:
-        raw = {k: v for k, v in tomllib.load(fh).items() if k not in IGNORED}
-    h.update(json.dumps(raw, sort_keys=True).encode())
-    return h.hexdigest()[:12]
+    """Hash of fea_view's import closure, uv.lock, and params.toml without IGNORED."""
+    return cache.key(["fea_view"], ignore_sections=IGNORED)
 
 
 def tsai_hill(p, along, across, shear) -> np.ndarray:
@@ -201,6 +190,9 @@ def load_cached() -> dict | None:
 
 
 def main() -> None:
+    if "--print-key" in sys.argv:
+        print(key())
+        return
     if "--if-stale" in sys.argv and (c := load_cached()) and not c["stale"]:
         print("[fea] up to date")
         return

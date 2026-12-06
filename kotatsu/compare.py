@@ -9,6 +9,7 @@ difference as a red/green map on the floor; it computes nothing itself.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -39,11 +40,23 @@ print(json.dumps({"frame": fd, "top": {"length": tp.top.length, "width": tp.top.
 '''
 
 
+def v1_key() -> str:
+    """Digest of the v1 tag's commit and the export script (empty string if the tag is absent)."""
+    try:
+        rev = subprocess.run(["git", "rev-parse", TAG], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except subprocess.CalledProcessError:
+        return ""
+    h = hashlib.sha256(rev.encode())
+    h.update(_EXPORT.encode())
+    return h.hexdigest()[:12]
+
+
 def v1_export() -> dict:
-    """v1's 3-D export, built from its own code (cached in out/v1, rebuilt when the tag moves)."""
+    """v1's 3-D export, built from its own code (cached in out/v1, rebuilt when the tag or _EXPORT moves)."""
     out = ROOT / "out" / "v1"
     rev = subprocess.run(["git", "rev-parse", TAG], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    cache = out / f"export-{rev[:12]}.json"
+    k = v1_key()
+    cache = out / f"export-{k}.json"
     if cache.exists():
         return json.loads(cache.read_text())
     out.mkdir(parents=True, exist_ok=True)
@@ -58,7 +71,7 @@ def v1_export() -> dict:
         if r.returncode:
             raise RuntimeError("v1 export failed: " + r.stderr[-800:])
         data = json.loads(r.stdout.strip().splitlines()[-1])
-        tmp = out / f".export-{rev[:12]}-{pid}.tmp"
+        tmp = out / f".export-{k}-{pid}.tmp"
         tmp.write_text(json.dumps(data))
         os.replace(tmp, cache)
         return data

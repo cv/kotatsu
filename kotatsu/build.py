@@ -7,19 +7,16 @@ out/BOM.md                           parts list, weights, sheet comparison
 """
 from __future__ import annotations
 
-import hashlib
 import pickle
 import re
 
 from shapely.geometry import box
 
-from . import frame, cutlist, export, nest, params
+from . import cache, cutlist, export, frame, nest, params
 from .params import ROOT
 
 OUT = ROOT / "out"
 CACHE = OUT / ".cache"
-SRC = ["params.toml", "kotatsu/params.py", "kotatsu/build.py", "kotatsu/cutlist.py", "kotatsu/nest.py",
-       "kotatsu/frame.py", "kotatsu/yagura.py", "kotatsu/top.py", "kotatsu/geom.py"]
 
 
 def top(p):
@@ -47,10 +44,7 @@ def layouts(p) -> dict[int, dict[str, nest.Nest]]:
 
 
 def _src_hash() -> str:
-    h = hashlib.sha256()
-    for f in SRC:
-        h.update((ROOT / f).read_bytes())
-    return h.hexdigest()[:16]
+    return cache.key(["build", "cutlist", "nest"], ignore_sections=("room", "sleeper", "comfort", "fea", "optimize"), length=16)
 
 
 _CODE_AT_IMPORT = _src_hash()   # the code this process actually runs

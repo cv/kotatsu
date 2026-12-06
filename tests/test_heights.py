@@ -28,25 +28,11 @@ def test_both_ends_of_the_slider_build_and_far_beyond_is_reported():
     assert "error" in low and low["error"].startswith("too low")
 
 
-def test_the_cache_key_skips_only_modules_the_variants_never_use():
-    """Editing the page or the FEA mustn't flag the slider stale, but anything the variants use must."""
-    import inspect, re
-    from pathlib import Path
-    from kotatsu import site
-    root = Path(heights.__file__).parent
-    used = {"heights", "compare", "scenes", "room", "clipping", "sleeper", "comfort", "frame", "yagura", "top",
-            "geom", "params", "assembly"}
-    for m in sorted(used):
-        src = (root / f"{m}.py").read_text()
-        for dep in re.findall(r"from \. import ([\w, ]+)|from \.(\w+) import", src):
-            for name in ",".join(dep).replace(" ", "").split(","):
-                if name == "site":                      # only frame_data and rings, hashed by source
-                    assert set(re.findall(r"\bsite\.(\w+)\(", src)) <= {"frame_data", "rings"}, f"{m}.py uses more of site.py"
-                    continue
-                assert not name or f"{name}.py" not in heights.SKIP, f"{m}.py uses {name}.py, which the key skips"
-    src = inspect.getsource(site.frame_data) + inspect.getsource(site.rings)
-    for name in re.findall(r"\b([a-z_]+)\.[a-z_]+\(", src):
-        assert f"{name}.py" not in heights.SKIP, f"site.frame_data uses {name}.py, which the key skips"
+def test_cache_key_excludes_site_and_fea():
+    from kotatsu import cache
+    names = {f.name for f in cache.closure(["heights"])}
+    assert {"heights.py", "view3d.py", "frame.py", "yagura.py", "scenes.py", "room.py", "compare.py"} <= names
+    assert not (names & {"site.py", "fea.py", "fea_view.py", "optimize.py"})
 
 
 def test_non_design_bugs_are_not_swallowed(monkeypatch):

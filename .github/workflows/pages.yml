@@ -27,16 +27,28 @@ jobs:
         run: |
           mkdir -p out
           uv run pytest -q -n auto --junitxml=out/junit.xml
-      - name: Cut files (DXF) and layouts
-        run: uv run python -m kotatsu.build
-      - name: FEA heat maps for the 3-D view (about a minute)
-        run: uv run python -m kotatsu.fea_view
-      - name: Restore the height slider variants (rebuilt only when the design or code changed)
+      - name: Compute exact cache keys (import closure + uv.lock + params)
+        id: keys
+        run: |
+          echo "fea=$(uv run python -m kotatsu.fea_view --print-key)" >> "$GITHUB_OUTPUT"
+          echo "heights=$(uv run python -m kotatsu.heights --print-key)" >> "$GITHUB_OUTPUT"
+      - name: Restore cached layouts, v1 export, FEA heat maps and height variants
         uses: actions/cache@v4
         with:
-          path: out/heights
-          key: heights-${{ hashFiles('params.toml', 'kotatsu/**/*.py') }}
-      - name: Height slider variants (101 tables, about 10 minutes when not cached)
+          path: |
+            out/.cache
+            out/v1
+            out/fea.json
+            out/heights
+          key: artefacts-${{ steps.keys.outputs.fea }}-${{ steps.keys.outputs.heights }}
+          restore-keys: |
+            artefacts-${{ steps.keys.outputs.fea }}-
+            artefacts-
+      - name: Cut files (DXF) and layouts
+        run: uv run python -m kotatsu.build
+      - name: FEA heat maps for the 3-D view (skipped when cached)
+        run: uv run python -m kotatsu.fea_view --if-stale
+      - name: Height slider variants (101 tables, skipped when cached)
         run: uv run python -m kotatsu.heights --if-stale
       - name: Site (reuses the JUnit test report from above)
         run: uv run python -m kotatsu.site --tests-from out/junit.xml

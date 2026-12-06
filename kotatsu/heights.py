@@ -9,7 +9,6 @@ page only draws. Heights the generator can't build come back with the reason.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -115,24 +114,13 @@ def offsets() -> list[int]:
     return list(range(-SPAN, SPAN + 1, STEP))
 
 
-# modules the variants never use (the page, the cut files, the FEA, prices, the search): editing them doesn't make
-# the 101 tables stale. From site.py only frame_data and rings are used, so their source is hashed instead.
-SKIP = {"site.py", "build.py", "cutlist.py", "nest.py", "export.py", "price.py", "optimize.py", "looks.py",
-        "storage.py", "fea.py", "fea_view.py", "loads.py", "stiffness.py"}
+IGNORED = ("fea", "optimize", "layout", "shipping")
 
 
 def key() -> str:
-    """Hash of everything the variants depend on: params.toml, the generator's code (less SKIP) and the two
-    functions taken from site.py."""
-    import inspect
-    from . import site
-    h = hashlib.sha1((ROOT / "params.toml").read_bytes())
-    for f in sorted((ROOT / "kotatsu").glob("*.py")):
-        if f.name not in SKIP:
-            h.update(f.read_bytes())
-    for fn in (site.frame_data, site.rings):
-        h.update(inspect.getsource(fn).encode())
-    return h.hexdigest()[:12]
+    """Hash of heights' import closure, uv.lock, params.toml (minus IGNORED) and the v1 tag's export key."""
+    from . import cache, compare
+    return cache.key(["heights"], ignore_sections=IGNORED, extra=(compare.v1_key(),))
 
 
 def _one(dz):
@@ -178,4 +166,7 @@ def load_index() -> dict | None:
 
 
 if __name__ == "__main__":
-    build_all(if_stale="--if-stale" in sys.argv)
+    if "--print-key" in sys.argv:
+        print(key())
+    else:
+        build_all(if_stale="--if-stale" in sys.argv)
