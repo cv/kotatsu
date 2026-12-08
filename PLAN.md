@@ -117,8 +117,10 @@ Short record of alternatives prototyped and not taken (full archives are git tag
 - **Adversarial savings review:** no substantial saving survived the checks (smaller frame loses 60–80 mm leg
   room and fails top-lift; 12 mm top sags 14.8 mm at 58 %; 12 mm deck 94 % tight; solid deck saves ~$4 but adds
   3.8 kg and removes mid-side knee openings). The table is at uMake's price floor ([docs/quote.md](docs/quote.md)).
-- **Design-space search (`make optimize`):** last run on the "+" legs (TODO rerun on diagonal legs); price was
-  flat across all knobs because bounding boxes didn't move.
+- **Design-space search (`make optimize`, diagonal legs, 256 samples / 32 FEA runs):** the current design
+  ($305.56 model, legs 69.9 mm average width, 3.6 mm sway, 77 % strength) sits right on the Pareto front.
+  The slimmest passing variant shaves 0.9 mm off average leg width (69.0 mm) at 83 % strength for $0.01 less;
+  the cheapest saves $0.30 ($305.26) at the cost of 10 % wider legs (77.2 mm). Nothing worthwhile is left on the table.
 - **Face veneer on the top:** dropped as too pricey (~$120–240 for a 4 × 8 sheet); iron-on birch edge banding
   (~$26) was kept ([docs/build.md](docs/build.md)).
 
