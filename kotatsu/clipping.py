@@ -197,7 +197,7 @@ def overlaps(p, sc_data: dict | None = None) -> dict:
         people = sc["people"] + felines                      # the cats count as bodies too (labelled after the people)
         who = [f"person {i + 1}" for i in range(len(sc["people"]))] + ["the cat"] * len(felines)
         for cat in felines:
-            for i, part in enumerate(cat):
+            for part in cat:
                 P = fill(part)
                 if cloth is not None and len(P):             # a cat on the quilt rides above it (a soft quilt gives 10 mm)
                     d = max(cloth(x, y) - z for x, y, z in P[:: max(1, len(P) // 300)])
@@ -205,7 +205,7 @@ def overlaps(p, sc_data: dict | None = None) -> dict:
                         k = (f"the cat's {part_name(part)}", "the quilt")
                         best[k] = max(best.get(k, 0.0), round(d - 10.0, 1))
         for pi, person in enumerate(people):
-            for i, part in enumerate(person):
+            for part in person:
                 P = fill(part)
                 if not len(P):
                     continue

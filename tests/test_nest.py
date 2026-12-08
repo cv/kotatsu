@@ -74,7 +74,7 @@ def test_placed_shapes_are_the_parts(n):
 
 
 def test_best_mix_is_least_material():
-    for k, opts in LAYOUTS.items():
+    for opts in LAYOUTS.values():
         assert "best mix" in opts
         best = nest.material_m2(opts["best mix"])
         assert all(best <= nest.material_m2(n) + 1e-6 for n in opts.values())

@@ -35,7 +35,7 @@ def test_part_valid_cuttable(C):
 def test_part_fits_sheet_and_parcel(C):
     """Every part, the top too (the biggest: it sets the box), fits a sheet and the free-shipping box."""
     P = C.P
-    for name, pt in C.PARTS.items():
+    for pt in C.PARTS.values():
         _fits(P, pt.shape)
     _fits(P, top.build(P).outline)
 

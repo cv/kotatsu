@@ -11,7 +11,7 @@ from __future__ import annotations
 from shapely.affinity import rotate, scale, translate
 from shapely.geometry import box
 
-from . import frame, top
+from . import frame, params, top
 from .params import ROOT
 
 GAP = 3.0
@@ -83,6 +83,7 @@ def _pack(items, layers, side, res=3.0, order=None):
     return out
 
 
+@params.memo(16)
 def layout(p) -> dict[str, list]:
     """{layer name: placed parts}: the top, the deck with parts in its openings, then layer 3, 4...
     (spares included: they're kept too)."""

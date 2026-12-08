@@ -13,10 +13,10 @@ dxf preview:
 
 test:
 	mkdir -p out
-	$(UV) run pytest -q -n auto --junitxml=out/junit.xml
+	$(UV) run pytest -q -n auto --dist loadscope --junitxml=out/junit.xml
 
 test-fast:       ## quick check: skips FEA and slider-end builds, runs in parallel
-	$(UV) run pytest -q -m "not slow" -n auto
+	$(UV) run pytest -q -m "not slow" -n auto --dist loadscope
 
 fea:             ## FEA heat maps for the 3-D view (out/fea.json; a minute or so; skipped when up to date)
 	$(UV) run python -m kotatsu.fea_view --if-stale

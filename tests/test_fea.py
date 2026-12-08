@@ -82,7 +82,6 @@ def test_top_sitter_balances_and_holds(p):
     near_edge = r["corner_N"]["+-"] + r["corner_N"]["--"]
     assert near_edge > 0.9 * r["load_N"]                      # the far corners nearly lift
     q = params.load()                                          # the grillage at the same (thinnest) stock
-    pass
     q.material.t_nominal = q.material.t_min
     g = loads.solve(q, [loads.self_weight(q)] + pats)
     assert r["sag_mm"] == pytest.approx(g.w_max, rel=0.2)
