@@ -71,7 +71,7 @@ def sheets_data(p) -> dict:
                 "util": round(n.utilisation, 3), "material_m2": round(nest.material_m2(n), 2),
                 "sizes": [nest.sheet_name((s.w, s.h)) for s in n.sheets],
                 "sheets": [{"w": sh.w, "h": sh.h, "parts": [
-                    {"name": pl.name, "group": group[pl.name], "angle": pl.angle, "shape": rings(pl.shape)}
+                    {"name": pl.name, "group": group[pl.name], "angle": pl.angle, "shape": rings(pl.shape.simplify(0.25), nd=1)}
                     for pl in sh.placed]} for sh in n.sheets],
             }
     return out
