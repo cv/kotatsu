@@ -102,14 +102,17 @@ def heavy(knobs: dict[str, float]) -> dict:
     p = design(knobs)
     O = p.optimize
     worst = lambda zones: max(v["tsai_hill"] for k, v in zones.items() if k != "contact edges")
-    a = fea.leg_case(p, "A", p.fea.push_n, None, h=O.fea_leg_h)             # one plate a corner (fea.leg_case)
-    b = fea.leg_case(p, "A", p.fea.push_n, _TOP, h=O.fea_leg_h)             # ... with the top's corner load on it
-    deck = {}
-    for name, ld in fea.deck_cases(p).items():
-        if "whole ring" in name:               # the spread hand never governs
-            continue
-        d = fea.deck_case(p, ld, h=O.fea_deck_h, wedges=True)
-        deck[name] = max(d[k]["tsai_hill"] for k in ("fillets", "arms", "ring", "pads"))
+    try:
+        a = fea.leg_case(p, "A", p.fea.push_n, None, h=O.fea_leg_h)         # one plate a corner (fea.leg_case)
+        b = fea.leg_case(p, "A", p.fea.push_n, _TOP, h=O.fea_leg_h)         # ... with the top's corner load on it
+        deck = {}
+        for name, ld in fea.deck_cases(p).items():
+            if "whole ring" in name:           # the spread hand never governs
+                continue
+            d = fea.deck_case(p, ld, h=O.fea_deck_h, wedges=True)
+            deck[name] = max(d[k]["tsai_hill"] for k in ("fillets", "arms", "ring", "pads"))
+    except (frame.DesignError, RuntimeError, ValueError) as ex:             # non-convergent FEA on extreme random knobs
+        return {"sway": float("inf"), "use": float("inf"), "use_by_part": {}, "error": str(ex)[:120]}
     use = {"leg": worst(a["zones"]), "leg + top load": worst(b["zones"]), "deck": max(deck.values())}
     # fea.leg_case's sway is the plate's own, along its diagonal; a push along x moves the frame that x sqrt(2)
     # (fea_view and docs/fea.md report it that way), which is what sway_max means
