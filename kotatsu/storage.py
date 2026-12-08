@@ -96,7 +96,9 @@ def layout(p) -> dict[str, list]:
             continue
         g = translate(pt.shape, -pt.shape.bounds[0], -pt.shape.bounds[1])
         items += [(name, g)] * pt.qty                    # (qty includes the spares)
-    packed = _pack(items, {"deck layer": [deck], "layer 3": []}, side)
+    # Pack long narrow heater cheeks before the leg plates so they nest cleanly along one edge on the deck layer
+    packed = _pack(items, {"deck layer": [deck]}, side,
+                   order=lambda its: sorted(its, key=lambda it: (0 if it[0] == "heater cheek" else 1, -it[1].area)))
     return {"top": [_centred(top.build(p).outline)], **packed}
 
 

@@ -87,10 +87,10 @@ def test_x_deck_arms_carry_a_hand(Y):
 
 
 def test_storage_layout_fits(Y):
-    """Off-season: every part packs flat inside the top's footprint in 3 layers, nothing touching."""
+    """Off-season: every part packs flat inside the top's footprint in 2 layers (31 mm), nothing touching."""
     from kotatsu import storage
     assert storage.check(Y[0]) == []
-    assert len(storage.layout(Y[0])) == 3 and storage.stack_mm(Y[0]) < 50
+    assert len(storage.layout(Y[0])) == 2 and storage.stack_mm(Y[0]) < 35
 
 
 
