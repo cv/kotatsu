@@ -48,15 +48,12 @@ def test_plate_simply_supported_square_matches_navier():
 
 
 def test_top_rejects_nonconverged_contact_reactions():
-    """A smaller-frame trial used to return 6.45 kN of reaction for a 1.25 kN load.
-    Its active set cycles at this mesh; that is not a usable strength result.
-    """
-    from kotatsu import loads
-    p = params.load()
-    p.frame.overhang = 70.0
-    pats = loads.cases(p)["beyond normal: an 80 kg adult sits on the middle of an edge (x1.5)"]
+    """Never return a stress report when unilateral contact iteration fails to converge."""
+    m = fea.mesh(box(0, 0, 200, 200), 25)
+    sup = np.where((m.p[0] <= 25) | (m.p[0] >= 175))[0]
+    q = np.where(m.p[0, m.t].mean(axis=0) < 40, -1e-2, 1e-3)   # pulls up on one side so unilateral support lifts
     with pytest.raises(RuntimeError, match="active set did not converge"):
-        fea.top_case(p, pats, h=20)
+        fea.plate(m, 15.0, 9000.0, 6500.0, 600.0, q, sup, it=1)
 
 
 @pytest.mark.parametrize("bad_value, message", [(np.nan, "non-finite"), (0.0, "do not balance")])
@@ -153,7 +150,7 @@ def test_lumped_leg_stress_understates_the_fe_peak(p, leg_push):
     from kotatsu import stiffness
     z = leg_push["zones"]
     finger = max(z["haunch fillet"]["sx"], z["slot root"]["sx"])
-    assert finger > 3 * float(stiffness.stresses(p, p.fea.push_n)["leg_MPa"])      # ~4x with the 170 mm heads
+    assert finger > 2 * float(stiffness.stresses(p, p.fea.push_n)["leg_MPa"])      # ~2.5x with the swapped head (was ~4x)
 
 
 def test_leg_plates_hold_the_push(p, leg_push):

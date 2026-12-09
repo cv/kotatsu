@@ -36,7 +36,7 @@ def test_current_design_figures_match_code(P):
         ("PLAN.md", r"\| Parts, weight, cutting \| [^|]+ \| \*\*\d+, ([\d.]+) kg", kg, 0.1),
         ("PLAN.md", r"\| Parts, weight, cutting \| [^|]+ \| \*\*\d+, [\d.]+ kg, ([\d.]+) m\*\*", pe["cut_m"], 0.1),
         ("PLAN.md", r"\| Height \| \*\*([\d.]+) cm\*\*", c["table surface"] / 10, 0.05),
-        ("PLAN.md", r"Leg plates \(4, 199 × (\d+) mm\)", L.H, 0.5),
+        ("PLAN.md", r"Leg plates \(4, 189 × (\d+) mm\)", L.H, 0.5),
         ("PLAN.md", r"\| Table surface [^|]+ \| (\d+) mm", c["table surface"], 0.5),
         ("PLAN.md", r"\| Clear height at mid-side \(deck underside\) \| (\d+) mm", c["deck underside"], 0.5),
         ("PLAN.md", r"\| Clear height under the heater \| (\d+) mm \(v1", c["heater underside"], 0.5),
@@ -61,18 +61,18 @@ def test_current_design_figures_match_code(P):
         ("README.md", r"\| Clear height under the heater \| 286 mm \| (\d+) mm \|", c["heater underside"], 0.5),
         ("README.md", r"\| Weight \| [^|]+ \| ([\d.]+) kg \|", kg, 0.1),
         ("README.md", r"\| Height \| ([\d.]+) cm with the quilt", c["table surface"] / 10, 0.05),
-        ("README.md", r"predicts the current \$310\.80 quote at \$([\d.]+)", pe["subtotal"], 0.05),
+        ("README.md", r"predicts the current design at \$([\d.]+)", pe["subtotal"], 0.05),
         ("README.md", r"about \*\*(\d+) mm\*\* high", st_mm, 0.6),
         # docs/fea.md — lumped models next to FEA
         ("docs/fea.md", r"cantilever arm: ([\d.]+) MPa", da["stress_MPa"], 0.1),
         ("docs/fea.md", r"spring model: ([\d.]+) MPa", sw["stress"]["leg_MPa"], 0.1),
         ("docs/fea.md", r"spring model: [\d.]+ MPa, ([\d.]+) mm sway", sw["x"]["sway_mm"]["200"], 0.02),
         # docs/quote.md — price model prediction
-        ("docs/quote.md", r"my price model said \+\$[\d.]+ and \$([\d.]+) in all", pe["subtotal"], 0.05),
+        ("docs/quote.md", r"price model predicts \*\*\$([\d.]+)\*\*", pe["subtotal"], 0.05),
         # docs/futon.md — heater clearance
         ("docs/futon.md", r"\((\d+) mm heater underside", c["heater underside"], 0.5),
     ]
-    assert st_layers == 3 and "three layers" in (ROOT / "PLAN.md").read_text() and "three layers" in (ROOT / "README.md").read_text()
+    assert st_layers == 2 and "two layers" in (ROOT / "PLAN.md").read_text() and "two layers" in (ROOT / "README.md").read_text()
     for file, pat, expect, tol in checks:
         got = _extract(file, pat)
         assert got == pytest.approx(expect, abs=tol), f"{file}: {pat!r} got {got}, code says {expect}"

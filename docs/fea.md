@@ -5,28 +5,28 @@ lumped models (`kotatsu/loads.py` for the top and the deck arms, `kotatsu/stiffn
 the real outlines (`top.build`, `yagura.deck`, `frame.parts`), so it follows `params.toml`. Every case uses
 the **thinnest stock, 14.1 mm** (`material.t_min`), and reports Tsai-Hill share of strength unless noted.
 
-## In short (current design: diagonal legs, 170 mm heads, 388 mm frame)
+## In short (current design: swapped-head diagonal legs, 160 mm heads, flowing-waist X deck, 388 mm frame)
 
 | Part | Lumped model | FEA (14.1 mm, Tsai-Hill) | Verdict |
 |---|---|---|---|
-| Top, everyday / 80 kg sitter × 1.5 on an edge | grillage: 17 % / 42 %, 8.0 mm sag | **15 % / 37 %**, 7.5 mm sag | **Confirmed.** Grillage is 9–15 % conservative. |
-| X deck, 300 N hand + 3 kg heater | cantilever arm: 6.2 MPa, 20.6 %, 0.5 mm | **60 %** tight (5.9 mm sag), **81 %** slack (15.6 mm) | **Holds.** Keep wedges tight; re-tap each season. |
-| Diagonal leg plate, 200 N sideways shove | spring model: 3.1 MPa, 1.58 mm sway | **77 %** at the head slot's root, **3.6 mm** sway along x | **Holds.** Shove + top load: 56 %; top load alone: 41 %. |
+| Top, everyday / 80 kg sitter × 1.5 on an edge | grillage: 17 % / 42 %, 8.0 mm sag | **17 % / 41 %**, 9.1 mm sag | **Confirmed.** Grillage tracks FE closely. |
+| X deck, 300 N hand + 3 kg heater | cantilever arm: 6.0 MPa, 20.0 %, 0.6 mm | **57 %** tight (5.3 mm sag), **69 %** slack (14.0 mm) | **Holds.** Even slack stays well under 75 %; still keep wedges tight. |
+| Diagonal leg plate, 200 N sideways shove | spring model: 3.0 MPa, 1.31 mm sway | **51 %**, **2.6 mm** sway along x | **Holds with wide margin.** Shove + top load: 33 %; top load alone: 17 %. |
 
 ## Current results
 
 ### Diagonal legs (14.1 mm, grain up the leg)
 
-One plate per corner on its diagonal, a 90 × 26.5 mm crosspiece in a 25 mm round-bottomed head slot
-(`kotatsu/yagura.py`). A push along x reaches each plate at 45°, so `fea.leg_case` gives the plate its cosine
-share in its own plane; the top's load goes on its post and tenon.
+One plate per corner on its diagonal with a **swapped head** (`kotatsu/yagura.py`): the corner post sits at the
+outer edge, a 22 mm bearing shoulder runs outboard of the tenon so the tenon sits directly over the leg column,
+and the 110 × 21.5 mm crosspiece drops into a 20 mm round-bottomed head slot tucked inboard under the deck.
+Moving the slot off the load path between post and column cut the peak stress by a third and cut sway by 28 %.
 
 | Case | Worst (Tsai-Hill) | Sway along x |
 |---|---|---|
-| 200 N sideways push | **77 %** at the head slot's root (mesh h = 3 mm, crush ribs 0.95 mm) | **3.6 mm** |
-| 200 N push + the top's worst corner load | **56 %** at the slot root | |
-| The top's worst corner load only (80 kg adult on an edge) | **41 %** at the slot root | |
-| 200 N push, nominal 15 mm stock, crosspiece on crush ribs | 65–68 % (h = 5–3 mm) | |
+| 200 N sideways push | **51 %** (14.1 mm, thinnest stock) | **2.6 mm** |
+| 200 N push + the top's worst corner load | **33 %** | **1.6 mm** |
+| The top's worst corner load only (80 kg adult on an edge) | **17 %** | 0.0 mm |
 
 How the shape evolved: a 36 mm crosspiece put the slot's bottom in the haunch (183 %); 25 mm with a round bottom
 (no dogbones) brought it to 74–75 %. Thinning the lower leg to 56 / 46 mm required a 50 mm haunch drop (30 mm
@@ -34,27 +34,26 @@ crowded the slot root at 106 %). Widening the head from 140 to 170 mm roughly ha
 and brought the spring model's 50 N sway to v1's 0.54 mm.
 
 Twisting (115 N pushed along an edge at a top corner) is checked by `stiffness.twist`, a best-case spring model
-(not FE): **1.5 mm**, with the crosspiece joints opening at **~201 N**. The model assumes each crosspiece gets
+(not FE): **1.6 mm**, with the 110 mm crosspiece joints opening at **~247 N**. The model assumes each crosspiece gets
 the wedge's full 300 N clamp; twist the frame by hand at fit-up to confirm.
 
 ### X deck (300 N hand on an 80 mm patch on the ring + 3 kg heater on cheek ears, 14.1 mm)
 
-Lumped `loads.deck_arms`: 89 mm free, 82 N per arm, 6.2 MPa, **20.6 %** (against f_m,cross), 0.5 mm sag.
+Lumped `loads.deck_arms`: 97 mm free, 82 N per arm, 6.0 MPa, **20.0 %** (against f_m,cross), 0.6 mm sag.
 
 | Hand position | Wedges | Sag | Fillets | Arms | Ring | Pads | Max wedge force |
 |---|---|---|---|---|---|---|---|
-| Spread over the ring | tight | 2.9 mm | 26 % | 19 % | 15 % | 16 % | 255 N |
-| Beside a cheek (mid-side) | tight | 5.9 mm | **60 %** | 41 % | 48 % | 34 % | 427 N |
-| On a ring corner | tight | 3.3 mm | 50 % | 36 % | 42 % | 30 % | 522 N |
-| On the ring's end, over cheek ears | tight | 5.0 mm | 50 % | 32 % | 56 % | 31 % | 401 N |
-| Spread over the ring | slack | 8.5 mm | 35 % | 23 % | 35 % | 3 % | none |
-| Beside a cheek (mid-side) | slack | 15.6 mm | 62 % | 39 % | **81 %** | 5 % | none |
-| On a ring corner | slack | 10.0 mm | **81 %** | 58 % | 69 % | 7 % | none |
-| On the ring's end | slack | 11.7 mm | 55 % | 38 % | 58 % | 4 % | none |
+| Spread over the ring | tight | 2.7 mm | 24 % | 17 % | 14 % | 5 % | 254 N |
+| Beside a cheek (mid-side) | tight | 5.3 mm | **57 %** | 39 % | 45 % | 9 % | 407 N |
+| On a ring corner | tight | 3.0 mm | 47 % | 31 % | 37 % | 4 % | 516 N |
+| On the ring's end, over cheek ears | tight | 4.7 mm | 39 % | 30 % | 55 % | 9 % | 406 N |
+| Spread over the ring | slack | 7.9 mm | 29 % | 21 % | 27 % | 1 % | none |
+| Beside a cheek (mid-side) | slack | 14.0 mm | 50 % | 34 % | **69 %** | 1 % | none |
+| On a ring corner | slack | 9.3 mm | **69 %** | 51 % | 54 % | 2 % | none |
+| On the ring's end | slack | 11.5 mm | 45 % | 33 % | 55 % | 1 % | none |
 
-Peaks sit in the R150 ring fillets and the 40 mm ring strip beside the cheeks. With tight wedges the corners are
-clamped (max wedge reaction ~522 N); with slack wedges sag roughly triples and peaks reach 81 %, so keep wedges
-tapped in.
+Widening the arms to 40 mm, the ring beside the cheeks to 48 mm, and the ring fillets to R180 balanced the deck
+and dropped the slack-wedge peak from 81 % to 69 % (57 % tight). Still keep wedges tapped in.
 
 ### Top (15 mm squircle on 4 posts and 4 tenons, run at 14.1 mm)
 

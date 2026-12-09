@@ -1,7 +1,7 @@
 # v2: the design on main
 
-This is the specification for **v2**, the design on `main` (designed and quoted at $310.80 before tax, not
-ordered yet). v1 was ordered (git tag `v1-ordered`), assembled and is in use. The story of how it got here is
+This is the specification for **v2**, the design on `main` (estimated $303.43 before tax by the uMake price model;
+previous head/deck quoted at $310.80, ready to requote once heater checks finish, not ordered yet). v1 was ordered (git tag `v1-ordered`), assembled and is in use. The story of how it got here is
 in the README; assembly and finishing live in [docs/build.md](docs/build.md), finite-element checks in
 [docs/fea.md](docs/fea.md), and uMake quotes in [docs/quote.md](docs/quote.md). Every number below comes from
 `params.toml`, and anything unconfirmed is marked **TODO-verify**.
@@ -17,7 +17,7 @@ in the README; assembly and finishing live in [docs/build.md](docs/build.md), fi
 | Legs | 8 plates in four "+" legs, 8 tenons, 8 wedges | **four diagonal legs**: one plate a corner, a crosspiece in its head, one tenon and wedge each |
 | Wedges | 12 + 2 spares | **4 + 2 spares** |
 | Top | square, R20 corners (re-rounded by hand) | **squircle** (n = 8), cut in the file; feet and deck rounder to match |
-| Parts, weight, cutting | 26, 15.9 kg (16.6 in uMake's cart), 25.5 m | **18, 10.5 kg, 17.0 m** |
+| Parts, weight, cutting | 26, 15.9 kg (16.6 in uMake's cart), 25.5 m | **18, 10.6 kg, 16.9 m** |
 | Chairs | none | a bought adjustable zaisu (~$70). Plywood zaisu archived at `zaisu-archive` |
 
 ## Decisions
@@ -35,37 +35,38 @@ in the README; assembly and finishing live in [docs/build.md](docs/build.md), fi
 
 ## The parts
 
-- **Leg plates (4, 199 × 388 mm), one on each corner's diagonal**, outer end at the frame corner.
-  - Under the deck each plate is 170 mm wide along the diagonal: the post, the 16 mm head slot centred 60 mm in
-    from the corner, a 10 mm shoulder, the 50 mm tenon, and a 42 mm inner shoulder. Below the haunch (full width
-    down to 308 mm, then an S-curve 50 mm long) it narrows to 56 mm, and from 223 mm tapers softly to 46 mm at
-    the floor. Below 293 mm the lower leg sweeps outward 30 mm at the floor (`yagura.leg_kick`), so the feet
+- **Leg plates (4, 189 × 388 mm), one on each corner's diagonal**, outer end at the frame corner.
+  - Under the deck each plate is 160 mm wide along the diagonal with a swapped head: the corner post (22 mm flat
+    top), a 22 mm bearing shoulder, the 50 mm tenon directly over the leg column, the 16 mm head slot centred
+    124 mm in from the corner, and a 28 mm inner shoulder. Below the haunch (full width down to 308 mm, then an
+    S-curve 50 mm long) it narrows to 52 mm, and from 200 mm tapers softly to 46 mm at the floor (R12 foot
+    corners). Below 293 mm the lower leg sweeps outward 30 mm at the floor (`yagura.leg_kick`), so the feet
     stand ~24 mm past the top's edge.
-  - **Crosspieces (4, 90 × 26.5 mm, underside arched to 14 mm at the ends)** drop into each plate's 25 mm
-    round-bottomed head slot. Cut 1.5 mm taller than the nominal slot so even 14.1 mm stock reaches the deck
-    after settling into the round seat; sand the top edge flush with the shoulders at fit-up. The deck bears on
-    both, giving a 90 mm base against twisting.
+  - **Crosspieces (4, 110 × 21.5 mm, underside arched to 14 mm at the ends)** drop into each plate's 20 mm
+    round-bottomed head slot, tucked inboard under the deck. Cut 1.5 mm taller than the nominal slot so even
+    14.1 mm stock reaches the deck after settling into the round seat; sand the top edge flush with the shoulders
+    at fit-up. The deck bears on both, giving a 110 mm base against twisting.
   - Each head-slot wall has one crush rib 0.95 mm proud (16.0 mm slot, 14.1 mm at the bumps) so the crosspiece
     fits without play across 14.1–15.7 mm stock (sand up to 0.8 mm a side at 15.7 mm).
   - Above the deck each post's outer edge sweeps in gently from the floor to 14 mm in at the top, keeping the
     post 18+ mm inside the squircle top's diagonal edge.
   - Foot relief: a 1.5 mm shallow arc underneath so each leg stands on its two ends.
-- **X deck (1, 769 × 769 mm, 1.27 kg).** Four 36 mm diagonal arms join a heater ring (40 mm beside the cheeks,
-  15 mm past their ears) to convex corner pads round each mortise, lying wedge and crosspiece. Inside corners
-  take R150 ring fillets and R300 pad flares; far corners beside the posts take R10; outer corners R12. Openings
-  at mid-side stay 188 mm deep, like v1's H deck.
-  - Lumped arm cantilever check (`loads.deck_arms`, 300 N hand + heater, 89 mm free at 45°): 6.2 MPa, 20.6 % of
-    strength, 0.5 mm sag. Finite elements ([docs/fea.md](docs/fea.md)): 60 % tight, 81 % slack.
+- **X deck (1, 752 × 752 mm).** Four 40 mm diagonal arms join a balanced heater ring (48 mm beside the cheeks,
+  25 mm past their ears) to flowing-waist corner pads (`pad_waist_r = 44 mm`, `pad_fillet_r = 95 mm`, R18 outer
+  and far corners) round each mortise, lying wedge and crosspiece, with R180 ring fillets. Openings at mid-side
+  stay 219 mm deep from the top's edge.
+  - Lumped arm cantilever check (`loads.deck_arms`, 300 N hand + heater, 97 mm free at 45°): 6.0 MPa, 20.0 % of
+    strength, 0.6 mm sag. Finite elements ([docs/fea.md](docs/fea.md)): 57 % tight, 69 % slack.
 - **Wedges (6: 4 + 2 spares, 60 × 18 mm, 1:8 taper)**, cut from the same 15 mm sheet (`yagura.wedge_stock` and
   `order_wedges` can switch to v1's thicker leftovers, which saves only $4.72). They lie across each arm and
   clamp the deck across 14.1–15.7 mm stock.
-- **Heater cheeks (2, 380 × 46 mm).** The heater screws between their inner faces (294 mm apart). The pair drops
-  into the deck's well, held by 40 mm ears resting on the deck top, and lifts out for summer. The cheeks cover
+- **Heater cheeks (2, 360 × 46 mm).** The heater screws between their inner faces (294 mm apart). The pair drops
+  into the deck's well, held by 30 mm ears resting on the deck top, and lifts out for summer. The cheeks cover
   the screw line plus 12.5 mm below it and rise 16 mm above the deck; the heater's top sits 5 mm below the deck
   top, leaving 21 mm of air under the cheek tops.
 - **Top (1, 860 × 860 mm), a squircle** (`|x/a|⁸ + |y/a|⁸ = 1`). Corner posts sit 20 mm inside its edge.
 
-Total: **18 parts, 10.5 kg, 17.0 m of cutting**, fitting on one 48 × 96" sheet.
+Total: **18 parts, 10.6 kg, 16.9 m of cutting**, fitting on one 48 × 96" sheet.
 
 ## How it measures up
 
@@ -76,17 +77,17 @@ Total: **18 parts, 10.5 kg, 17.0 m of cutting**, fitting on one 48 × 96" sheet.
 | Clear height under the heater | 307 mm (v1: 286) |
 | Cross-legged knee zone (76 × 32 cm, bare floor): reach under top / room under deck | 38 mm / +29.5 mm |
 | Legs forward on the zaisu (90 mm sat on): room above thighs / feet under heater | +123 mm / +72 mm (typical 160 mm thigh, TODO-verify) |
-| Room between the legs at knee height / legs forward (to 275 mm) | 530 / 664 mm |
-| Sway under a sideways push (spring model; FEA at 200 N: 3.6 mm) | 0.54 mm at 50 N, 0.87 at 100 N, 1.58 at 200 N (v1: 0.53 / 0.93 / 2.21) |
-| Twist: 115 N pushed along an edge at a top corner (best-case spring model) | 1.5 mm; crosspiece joints open at ~201 N |
+| Room between the legs at knee height / legs forward (to 275 mm) | 544 / 670 mm |
+| Sway under a sideways push (spring model; FEA at 200 N: 2.6 mm) | 0.48 mm at 50 N, 0.73 at 100 N, 1.31 at 200 N (v1: 0.53 / 0.93 / 2.21) |
+| Twist: 115 N pushed along an edge at a top corner (best-case spring model) | 1.6 mm; crosspiece joints open at ~247 N |
 | Play in each tenon, and extra wobble per 0.1 mm a wedge loosens | 0.4 mm, about 1 mm |
 | Push 50 mm in from the edge (EN 12521) that tips the table / lifts the top | never, in the model |
-| Push right at the edge that tips the table / lifts the loose top's far side | 4534 N / 637 N (v1: 1700 / 770) |
+| Push right at the edge that tips the table / lifts the loose top's far side | 4049 N / 637 N (v1: 1700 / 770) |
 
-- **Strength:** in the spring model, a 200 N sideways push stresses the legs to 3.1 MPa (wedge bridge 2.2 MPa);
-  for finite-element results on the top, deck and legs, see [docs/fea.md](docs/fea.md) (headlines: top 15 %
-  everyday / 37 % edge-sitting; deck 60 % tight / 81 % slack; legs 77 % shove / 3.6 mm sway, 56 % shove + top
-  load, 41 % top load alone). Rough handbook strengths (TODO-verify).
+- **Strength:** in the spring model, a 200 N sideways push stresses the legs to 3.0 MPa (wedge bridge 1.6 MPa);
+  for finite-element results on the top, deck and legs, see [docs/fea.md](docs/fea.md) (headlines: top 17 %
+  everyday / 41 % edge-sitting; deck 57 % tight / 69 % slack; legs 51 % shove / 2.6 mm sway, 33 % shove + top
+  load, 17 % top load alone). Rough handbook strengths (TODO-verify).
 - **Top grillage (`kotatsu/loads.py`, 15 mm nominal):** napping 9–10 % (1.6–1.7 mm sag), slump + cat jump 15 %
   (2.7 mm), cat landing on corner 2 % (0.1 mm), everything at one edge 13 % (2.2 mm), beyond-normal 80 kg adult
   sitting hard on an edge 37 % (6.7 mm). No corner lifts in any case.
@@ -104,8 +105,8 @@ Total: **18 parts, 10.5 kg, 17.0 m of cutting**, fitting on one 48 × 96" sheet.
 
 ## Off-season storage
 
-Everything packs flat inside the top's 860 × 860 mm footprint in **three layers** (the top, the deck with 15
-parts round it, and 2 remaining parts on layer 3), a stack **47 mm** tall (`kotatsu/storage.py`).
+Everything packs flat inside the top's 860 × 860 mm footprint in **two layers** (the top, and the deck with all
+17 remaining parts nested around it and the two cheeks tucked diagonally inside the empty heater well), a stack **31 mm** tall (`kotatsu/storage.py`).
 
 ## Ideas tried (summary)
 
@@ -133,8 +134,8 @@ Short record of alternatives prototyped and not taken (full archives are git tag
    cETL / CSA mark on the rating label (**TODO-verify**). (Screw length and 40 °C top temperature are already
    verified in [docs/heater.md](docs/heater.md).)
 3. **Crosspiece fit-up and twist.** Sand each crosspiece's top edge flush with the shoulders and twist the frame
-   by hand at fit-up and after it settles. The spring twist model (1.5 mm at 115 N, opening at ~201 N) assumes
-   the crosspiece gets the wedge's full 300 N clamp; half that would open near ~100 N.
+   by hand at fit-up and after it settles. The spring twist model (1.6 mm at 115 N, opening at ~247 N) assumes
+   the crosspiece gets the wedge's full 300 N clamp; half that would still hold past the 115 N check (~123 N).
 4. **Shipping box & finalization.** Check in the cart that the 860 mm top still ships free in the 91 cm box
    before confirming, and note v1's +$52.50 finalization difference ([docs/quote.md](docs/quote.md)).
 5. **Body and seating measurements.** Measure seated thigh height and toe height (bare floor, legs forward) and

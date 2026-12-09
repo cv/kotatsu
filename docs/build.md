@@ -15,8 +15,8 @@ and hardwax oil.
    each crosspiece's top edge (cut 1.5 mm proud for the round seat; up to ~2.7 mm off on the thickest stock)
    until the deck sits on both the crosspiece and the plate's shoulders together. Keep the seating edges square.
 4. **Tap a wedge firmly through each tenon.** Twist the frame by hand to check the joints feel solid. Keep the
-   wedges tapped in and re-tap them each season: with them slack, a hard press on the deck's ring uses 81 % of
-   its rough strength instead of 60 % ([docs/fea.md](docs/fea.md)).
+   wedges tapped in and re-tap them each season: with them slack, a hard press on the deck's ring uses 69 % of
+   its rough strength instead of 57 % ([docs/fea.md](docs/fea.md)).
 5. **Mount the heater.** On the floor or a bench, drill 2–2.5 mm pilot holes and screw the heater between the two
    cheeks using the heater's supplied screws (tips stay inside the 15 mm cheeks).
 6. **Lower the heater and cheeks into the deck's well.** Their ears rest on the deck by gravity, and the pair
@@ -34,7 +34,7 @@ The pale birch look of v1 is the goal. Everything here happens by hand after del
   bends). Sand the edge square and flat first with the holding tabs gone, iron the banding on, trim flush, and
   ease its corners by only about 0.5 mm (the banding is ~0.5 mm thick).
 - **Round every visible edge a little** (2–3 mm, sandpaper on a block).
-- **Legs: ease the exposed vertical edges to about 3 mm, no more.** The head slot's root uses 77 % of its rough
+- **Legs: ease the exposed vertical edges to about 3 mm, no more.** The leg plate uses 51 % of its rough
   strength under a hard 200 N shove, so large half-rounds would cost real strength. Keep sharp and flat: the top
   edges that carry the top and deck, the tenons and shoulders, the head slots' walls, the crosspieces' seating
   edges, and the wedge holes. Ease the floor edge about 2 mm.

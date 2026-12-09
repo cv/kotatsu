@@ -18,7 +18,9 @@ Baltic birch, 15mm, CNC router, millimetres. A new quote with the six current fi
 | wedge | 60 × 17 mm | 6 | $1.85 | $11.10 |
 | **Subtotal** | | **18** | | **$310.80** |
 
-$1.47 more than at 370 mm; my price model said +$1.17 and $305.56 in all (1.7 % low). With 12 % tax about $348.10;
+$1.47 more than at 370 mm; at the time my price model said +$1.17 and $305.56 in all (1.7 % low). After the
+swapped-head leg and flowing-waist deck upgrade (189 × 388 mm legs, 752 × 752 mm deck, 360 mm cheeks), the
+price model predicts **$303.43** (−$2.13); ready to requote on uMake once the heater checks are done. With 12 % tax about $348.10;
 if uMake's finalization adds what it did to v1 (+15 %), about $400 with tax. Shipping should stay free (the same 91 cm
 box, about 10.5 kg).
 

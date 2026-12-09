@@ -13,18 +13,18 @@ in it is the heater.
 
 - **Version 1 (built and in use):** ordered in October 2026 (git tag `v1-ordered`), 26 parts in 18 mm birch
   (CAD $353.33 in uMake's cart, $405.83 + tax = $454.53 once finalized), oiled with Osmo Polyx-Oil 3043 Clear Satin.
-- **Version 2 (current design on `main`, quoted, not ordered yet):** 18 parts in 15 mm birch, quoted at
-  CAD $310.80 before tax (about $348 with tax), 10.5 kg, 40.7 cm tall, with the heater up in an X deck and four
-  diagonal legs.
+- **Version 2 (current design on `main`, not ordered yet):** 18 parts in 15 mm birch, estimated at CAD $303.43
+  before tax (previous head/deck quoted at $310.80), 10.6 kg, 40.7 cm tall, with the heater up in a flowing-waist
+  X deck and four diagonal legs.
 
 | | v1 (ordered & built) | v2 (current design) |
 |---|---|---|
 | Parts & plywood | 26 parts, 18 mm ("19mm") | 18 parts, 15 mm ("15mm") |
-| Weight | 15.9 kg (16.6 kg in uMake's cart) | 10.5 kg |
+| Weight | 15.9 kg (16.6 kg in uMake's cart) | 10.6 kg |
 | Wedges | 14 (12 + 2 spares) | 6 (4 + 2 spares) |
 | Clear height under the heater | 286 mm | 307 mm |
-| A hard 200 N shove, finite elements | not checked | 77 % of the legs' strength, 3.6 mm sway |
-| uMake (before tax) | $353.33 cart ($405.83 finalized) | $310.80 quote (not ordered; "+" legs were $328.02) |
+| A hard 200 N shove, finite elements | not checked | 51 % of the legs' strength, 2.6 mm sway |
+| uMake (before tax) | $353.33 cart ($405.83 finalized) | ~$303 model ($310.80 prior quote; "+" legs were $328.02) |
 
 I worked through v1 over about two days with an AI coding agent — I made the choices and drew the sketches; it
 wrote the geometry code, tests, finite-element checks and quote scripts. Three things got me there:
@@ -342,8 +342,8 @@ v1 works, and I use it every evening. Living with it, I found four things I'd ch
 - **Fewer wedges.** v1 has 14. Let gravity do some of the work.
 - **Rounder corners.**
 
-Version 2 is designed, checked and quoted at **$310.80 before tax** (18 parts, 10.5 kg, 17.0 m of cutting,
-40.7 cm tall), but not ordered yet. Against my four wishes, the heater rides higher and lifts out, the box is
+Version 2 is designed and checked at **$303.43 estimated before tax** ($310.80 on the prior uMake quote; 18
+parts, 10.6 kg, 16.9 m of cutting, 40.7 cm tall), not ordered yet. Against my four wishes, the heater rides higher and lifts out, the box is
 about 5 kg lighter, the wedges drop from 14 to 6, and every corner is rounder.
 
 ![v1's cut parts above v2's, to the same scale: a squircle top instead of the square one, an X deck with the heater's hole in the middle instead of the H, four diagonal leg plates with a small crosspiece each instead of eight, cheeks without tabs, and 6 wedges instead of 14](docs/img/v2-parts.png)
@@ -562,12 +562,23 @@ has less, in red. At v1's height (407 mm), v2 has as much or more room almost ev
 green bands are where v1's H deck was overhead and v2's X deck is open, plus 21 mm more under the heater. The
 only small red spots left (76 of 2,704 grid cells) are where v2's diagonal legs stand and v1 had open space.
 
+### Swapping the head, and a cleaner deck
+
+A final optimization pass swapped the leg head's order. Instead of putting the crosspiece slot outside the tenon,
+I put the tenon directly over the leg column (with a 22 mm bearing shoulder behind the post) and tucked a wider
+110 mm crosspiece inboard under the deck. That took the crosspiece slot off the load path: under a hard 200 N
+shove, leg stress dropped from 77 % to **51 %**, sway fell from 3.6 to **2.6 mm**, everyday stiffness beat v1
+(0.48 mm at 50 N), and the twist joints now hold to **247 N**. At the same time I gave the X deck flowing-waist
+corner pads (smooth to sand, 17 mm smaller bounding box) with R180 ring fillets and a balanced 48 mm ring,
+dropping slack-wedge deck stress from 81 % to **69 %** and cutting the estimated price by about $2.
+
 ### Summer
 
-In summer I take the table apart, as with v1, into a flat stack the size of its top: **three layers** (the top,
-the deck with 15 parts round it, and the last 2 parts on layer 3), about **47 mm** high.
+In summer I take the table apart, as with v1, into a flat stack the size of its top: **two layers** (the top,
+and the deck with all 17 remaining parts nested around it and the two cheeks tucked diagonally inside the empty
+heater well), about **31 mm** high.
 
-![Summer storage: the top, the deck layer, and layer 3, all inside the top's footprint](docs/img/v2-storage.png)
+![Summer storage: all 18 parts in two flat layers inside the top's footprint](docs/img/v2-storage.png)
 
 ### Where v2 stands
 
@@ -576,7 +587,7 @@ $17.22 less than the "+" legs' $328.02. The cutting drops from 22.5 to 17.0 m, t
 there's more room between the legs. The one new job is at the fit-up: I cut each crosspiece 1.5 mm taller than
 the nominal slot depth so even the thinnest stock reaches the deck after settling into the round seat, then sand
 its top edge until the deck sits on it and on the shoulders together. Keep the leg wedges tapped in and check
-them each season (slack wedges take a hard press on the deck ring from 60 % to 81 % of its rough strength). The
+them each season (slack wedges take a hard press on the deck ring from 57 % to 69 % of its rough strength). The
 "+" legs are archived at tag `plus-legs-archive`.
 
 Before I order it, I still want to measure my seated thigh and toe heights legs-forward, check the v1 heater's
@@ -639,14 +650,13 @@ view's **assembly** slider animates every step, and `docs/build.md` has the full
 
 Every size is a number in `params.toml`. Change one, run `make all` (which runs the tests, cut files, FEA,
 height tables and site), and everything follows. The tests fail when a change breaks something. Here's what a
-few changes do to v2 (prices are from `kotatsu/price.py`, which predicts the current $310.80 quote at $305.56,
-1.7 % low):
+few changes do to v2 (prices are from `kotatsu/price.py`, which predicts the current design at $303.43):
 
 | Change | What happens |
 |---|---|
-| A smaller top, 76 × 76 cm | $288.74 instead of $305.56, and 8.7 kg. The frame shrinks with it: knees reach only 14 mm under the edge (minimum 35), and room between the legs drops from 664 to 564 mm. The knee tests fail. |
-| A bigger top, 100 × 100 cm | $331.97, and 13.3 kg, still under the free-shipping weight, but the top needs a 105 cm box (and the deck a 96 cm box), so uMake adds about $195 for shipping. Parcel and load tests fail. |
-| A lower frame, 355 mm instead of 388 | It sways less (0.71 mm at 100 N against 0.87; leg FEA 70 %), but the deck's underside drops to 314 mm, below the 317.5 mm my cross-legged knees need. The knee tests fail. Set your own knees in `[comfort]`. |
+| A smaller top, 76 × 76 cm | $286.73 instead of $303.43, and 8.5 kg. The frame shrinks with it: knees reach only 14 mm under the edge (minimum 35), and room between the legs drops from 670 to 570 mm. The knee tests fail. |
+| A bigger top, 100 × 100 cm | ~$330, and 13.1 kg, still under the free-shipping weight, but the top needs a 105 cm box (and the deck a 95 cm box), so uMake adds about $195 for shipping. Parcel and load tests fail. |
+| A lower frame, 355 mm instead of 388 | It sways less (0.59 mm at 100 N against 0.73), but the deck's underside drops to 314 mm, below the 317.5 mm my cross-legged knees need. The knee tests fail. Set your own knees in `[comfort]`. |
 | A bigger heater, 33 × 33 cm | The cheeks and well move apart automatically. Every test passes, and the price goes up about $1.15. |
 
 Measure your own heater and put its size in `[heater]`. Don't guess it from a listing.
