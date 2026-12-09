@@ -84,21 +84,41 @@ def _pack(items, layers, side, res=3.0, order=None):
 
 
 @params.memo(16)
+def _well_pair(p, deck, cheek) -> list | None:
+    """Try placing both heater cheeks side by side, ears facing inward, diagonally inside the deck's empty heater
+    well. Returns the two placed shapes (centred coords) if they clear the deck and each other by GAP, else None."""
+    g = translate(cheek, -cheek.bounds[0], -cheek.bounds[1])
+    w, h = g.bounds[2], g.bounds[3]
+    # Put the long flat ear edges back-to-back along the diagonal (near y = 0) and the shorter bodies toward the well corners
+    a = translate(scale(g, 1, -1, origin=(0, 0)), -w / 2, h + GAP / 2)
+    b = translate(g, -w / 2, -h - GAP / 2)
+    for ang in (45, 42, 48, 40, 50, 38, 52):
+        pa, pb = rotate(a, ang, origin=(0, 0)), rotate(b, ang, origin=(0, 0))
+        if pa.distance(pb) >= GAP - 0.1 and pa.distance(deck) >= GAP and pb.distance(deck) >= GAP:
+            return [pa, pb]
+    return None
+
+
 def layout(p) -> dict[str, list]:
-    """{layer name: placed parts}: the top, the deck with parts in its openings, then layer 3, 4...
-    (spares included: they're kept too)."""
+    """{layer name: placed parts}: the top, the deck with parts in its openings (both heater cheeks nested
+    diagonally inside the empty heater well when they fit), then extra layers only if needed (spares included)."""
     parts = {pt.name: pt for pt in frame.parts(p)}
     deck = _centred(parts["deck"].shape)
     side = p.top.length / 2
+    obs = [deck]
+    skip_cheeks = False
+    if "heater cheek" in parts and parts["heater cheek"].qty == 2:
+        pair = _well_pair(p, deck, parts["heater cheek"].shape)
+        if pair is not None:
+            obs += pair
+            skip_cheeks = True
     items = []
     for name, pt in parts.items():
-        if name == "deck":
+        if name == "deck" or (skip_cheeks and name == "heater cheek"):
             continue
         g = translate(pt.shape, -pt.shape.bounds[0], -pt.shape.bounds[1])
         items += [(name, g)] * pt.qty                    # (qty includes the spares)
-    # Pack long narrow heater cheeks before the leg plates so they nest cleanly along one edge on the deck layer
-    packed = _pack(items, {"deck layer": [deck]}, side,
-                   order=lambda its: sorted(its, key=lambda it: (0 if it[0] == "heater cheek" else 1, -it[1].area)))
+    packed = _pack(items, {"deck layer": obs}, side)
     return {"top": [_centred(top.build(p).outline)], **packed}
 
 

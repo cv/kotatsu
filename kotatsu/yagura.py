@@ -36,10 +36,11 @@ from .frame import Part, Placement
 
 # ----------------------------------------------------------------------------- the leg plate (its own u, v = z plane)
 def _tenon_u(p) -> tuple[float, float]:
-    """u-range of the plate's tenon, from its outer end: just past the head slot."""
+    """u-range of the plate's tenon, from its outer end: tenon_gap inboard of the corner post (swapped head:
+    tenon sits directly over the leg column, crosspiece slot sits inboard at frame.ear)."""
     F, Y = p.frame, p.yagura
-    a = F.ear + fr.slot_w(p) / 2 + Y.tenon_gap
-    return a, min(a + Y.tenon_w, F.leg_width)          # any leg width left over is an inner shoulder
+    a = F.post_inset + F.post_width + Y.tenon_gap
+    return a, min(a + Y.tenon_w, F.leg_width)
 
 
 def leg_hole_z(p) -> tuple[float, float]:
@@ -49,11 +50,11 @@ def leg_hole_z(p) -> tuple[float, float]:
 
 
 def post_u(p) -> float:
-    """Where the corner post (outside the head slot) ends, from the plate's outer end; it rises past the deck to
-    the top's underside, so the top is carried near the frame's corners. 0 = no posts."""
+    """Where the corner post ends, from the plate's outer end (post_inset + post_width). It rises past the deck
+    to the top's underside, carrying the top near the frame's corners. 0 = no posts."""
     if not p.yagura.corner_posts:
         return 0.0
-    return p.frame.ear - fr.slot_w(p) / 2
+    return p.frame.post_inset + p.frame.post_width
 
 
 def deck_start_u(p) -> float:
@@ -83,6 +84,7 @@ def leg_plate(p) -> Polygon:
     pu = post_u(p)
     if pu > 0:                                           # the post rises to the top; its outer edge sweeps in
         g = g.union(post(p)).difference(sweep_cut(p))
+        g = g.difference(fr.dogbone((pu, zs), (1, 1), r))  # post-shoulder root relief so the deck seats flat
     g = g.difference(fr.dogbone((ta, zs), (-1, 1), r))   # the tenon's root reliefs (the shoulders seat flat)
     if tb < wt - 0.01:
         g = g.difference(fr.dogbone((tb, zs), (1, 1), r))
@@ -132,13 +134,12 @@ def _sweep(p) -> list[tuple[float, float]]:
 
 
 def post(p) -> Polygon:
-    """The corner post, in the plate's (u, v = z) plane: its inner edge straight up at post_u, its outer edge one long,
-    gentle sweep (owner 2026-11, _sweep) from the plate's outer edge, post_sweep_from up, to post_inset in at the top.
-    The top rests on the flat end, post_inset to post_u."""
+    """The corner post above the deck, in the plate's (u, v = z) plane: clipped to z >= z_deck_bot - 1 so it
+    never overrides the lower leg's foot taper or foot rounding below the deck (sweep_cut shapes the outer edge)."""
     F, L = p.frame, fr.layout(p)
     sw, pu = _sweep(p), post_u(p)
     g = Polygon(sw + [(pu, L.H), (pu, sw[0][1])])
-    return fr._round_outer(g, F.top_r)
+    return fr._round_outer(g, F.top_r).intersection(box(-100.0, L.z_deck_bot - 1.0, 500.0, L.H + 5.0))
 
 
 def sweep_cut(p) -> Polygon:
@@ -156,13 +157,11 @@ def crosspiece(p) -> Polygon:
     h, he = Y.head_slot + Y.cross_proud, Y.cross_end_h
     c, a = Y.cross_w / 2, p.material.t_max / 2 + 2.0          # full depth over the plate (and 2 mm either side)
     n = 40
-    under = []
-    for k in range(n + 1):                                    # the underside, left end to right end
-        u = Y.cross_w * k / n
-        x = max(0.0, (abs(u - c) - a) / (c - a))
-        under.append((u, (h - he) * x * x))
+    # Exclude intermediate samples within 2 mm of the flat seat edges so squircle_corners' simplify(0.01) keeps y = 0 exact
+    us = sorted([u for k in range(n + 1) if abs((u := Y.cross_w * k / n) - c) >= a + 2.0] + [c - a, c + a])
+    under = [(u, (h - he) * max(0.0, (abs(u - c) - a) / (c - a)) ** 2) for u in us]
     g = Polygon(under + [(Y.cross_w, h), (0, h)])
-    return geom.squircle_corners(g, lambda c_, cv: 3.0 if c_[1] > h - 1 else Y.cross_r, p.frame.corner_n)
+    return geom.squircle_corners(g, lambda c_, cv: 0.0 if 1 < c_[0] < Y.cross_w - 1 else (3.0 if c_[1] > h - 1 else Y.cross_r), p.frame.corner_n)
 
 
 def crush_ribs(p, u0: float, u1: float, z0: float, z1: float) -> Polygon:
@@ -308,13 +307,25 @@ def deck_blank(p) -> Polygon:
 
 
 def pads(p) -> list[Polygon]:
-    """The wood the corners need (owner 2026-11): pad_margin round each mortise (a hole), bearing_margin past each lying
-    wedge, each plate's top edge and each crosspiece's; one convex outline round them per corner."""
-    D = p.deck
-    keep = [m.buffer(D.pad_margin, join_style="mitre") for m in mortise_boxes(p)]
-    bits = [keep] + [[k.buffer(D.bearing_margin, join_style="mitre") for k in f(p)] for f in (wedge_footprints, plate_tops, cross_tops)]
-    # owner 2026-11 (deck.pad_hull): each corner's pad one convex outline round its bits, no wiggles to sand
-    return [unary_union(c).convex_hull for c in zip(*bits)]
+    """The wood each corner needs: pad_margin round the mortise and bearing_margin past the lying wedge, plate top
+    and crosspiece, built once in corner-local (u, v) with a smooth concave waist (deck.pad_waist_r) and placed at
+    all 4 corners so they are identical under 90-degree rotation."""
+    D, F, Y = p.deck, p.frame, p.yagura
+    ta, tb = _tenon_u(p)
+    c, h = p.fit.tight, fr.thick_slot(p) / 2
+    wl, _ = wedge_dims(p)
+    uc, ws = (ta + tb) / 2, fr.wedge_slot(p) / 2
+    t = p.material.t_max
+    u0 = post_u(p) + 2 * fr._rd(p)
+    local_bits = [
+        box(ta - c, -h, tb + c, h).buffer(D.pad_margin, join_style="round"),
+        box(uc - ws, -wl / 2, uc + ws, wl / 2).buffer(D.bearing_margin, join_style="round"),
+        box(u0, -t / 2, F.leg_width, t / 2).buffer(D.bearing_margin, join_style="round"),
+        box(F.ear - t / 2, -Y.cross_w / 2, F.ear + t / 2, Y.cross_w / 2).buffer(D.bearing_margin, join_style="round"),
+    ]
+    r = D.pad_waist_r
+    one = unary_union(local_bits).buffer(r, quad_segs=geom.Q).buffer(-r, quad_segs=geom.Q)
+    return [_plan(one, C, d, n) for *_, C, d, n in corners(p)]
 
 
 def ring(p) -> Polygon:

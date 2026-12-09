@@ -505,7 +505,7 @@ def leg_zones(p) -> dict:
     z0, z1 = yagura.leg_hole_z(p)
     z = {"haunch fillet": Point(Y.leg_narrow, Y.leg_haunch_top - Y.leg_haunch_drop).buffer(25),
          "slot root": Point(F.ear, zs - d).buffer(w / 2 + 10),
-         "root reliefs": Point(ta, zs).buffer(10).union(Point(tb, zs).buffer(10)),
+         "root reliefs": Point(ta, zs).buffer(10).union(Point(tb, zs).buffer(10)).union(Point(yagura.post_u(p), zs).buffer(10)),
          "bridge": box(uc - ts / 2 - 2, z1, uc + ts / 2 + 2, L.H)}
     z["wedge hole"] = box(uc - ts / 2, z0, uc + ts / 2, z1).buffer(6).difference(z["bridge"])
     return z
