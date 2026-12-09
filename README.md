@@ -13,9 +13,9 @@ in it is the heater.
 
 - **Version 1 (built and in use):** ordered in October 2026 (git tag `v1-ordered`), 26 parts in 18 mm birch
   (CAD $353.33 in uMake's cart, $405.83 + tax = $454.53 once finalized), oiled with Osmo Polyx-Oil 3043 Clear Satin.
-- **Version 2 (current design on `main`, not ordered yet):** 18 parts in 15 mm birch, estimated at CAD $303.43
-  before tax (previous head/deck quoted at $310.80), 10.6 kg, 40.7 cm tall, with the heater up in a flowing-waist
-  X deck and four diagonal legs.
+- **Version 2 (current design on `main`, quoted, not ordered yet):** 18 parts in 15 mm birch, quoted at
+  CAD $381.95 before tax in December 2026 (~$428 with tax; $303.43 at November rates before uMake's price
+  increase), 10.6 kg, 40.7 cm tall, with the heater up in a flowing-waist X deck and four diagonal legs.
 
 | | v1 (ordered & built) | v2 (current design) |
 |---|---|---|
@@ -24,7 +24,7 @@ in it is the heater.
 | Wedges | 14 (12 + 2 spares) | 6 (4 + 2 spares) |
 | Clear height under the heater | 286 mm | 307 mm |
 | A hard 200 N shove, finite elements | not checked | 51 % of the legs' strength, 2.6 mm sway |
-| uMake (before tax) | $353.33 cart ($405.83 finalized) | ~$303 model ($310.80 prior quote; "+" legs were $328.02) |
+| uMake (before tax) | $353.33 cart ($405.83 finalized) | $381.95 Dec 2026 quote (not ordered; Nov rates were $310.80) |
 
 I worked through v1 over about two days with an AI coding agent — I made the choices and drew the sketches; it
 wrote the geometry code, tests, finite-element checks and quote scripts. Three things got me there:
@@ -342,8 +342,8 @@ v1 works, and I use it every evening. Living with it, I found four things I'd ch
 - **Fewer wedges.** v1 has 14. Let gravity do some of the work.
 - **Rounder corners.**
 
-Version 2 is designed and checked at **$303.43 estimated before tax** ($310.80 on the prior uMake quote; 18
-parts, 10.6 kg, 16.9 m of cutting, 40.7 cm tall), not ordered yet. Against my four wishes, the heater rides higher and lifts out, the box is
+Version 2 is designed, checked and quoted at **$381.95 before tax** (2026-12; 18 parts, 10.6 kg, 16.9 m of
+cutting, 40.7 cm tall; ~$303 at November rates before uMake raised its 15 mm birch prices), not ordered yet. Against my four wishes, the heater rides higher and lifts out, the box is
 about 5 kg lighter, the wedges drop from 14 to 6, and every corner is rounder.
 
 ![v1's cut parts above v2's, to the same scale: a squircle top instead of the square one, an X deck with the heater's hole in the middle instead of the H, four diagonal leg plates with a small crosspiece each instead of eight, cheeks without tabs, and 6 wedges instead of 14](docs/img/v2-parts.png)
@@ -582,8 +582,10 @@ heater well), about **31 mm** high.
 
 ### Where v2 stands
 
-Against the "+" legs, the diagonal ones are better nearly everywhere. uMake quoted the table at **$310.80**,
-$17.22 less than the "+" legs' $328.02. The cutting drops from 22.5 to 17.0 m, the table is 1 kg lighter, and
+Against the "+" legs, the diagonal ones are better nearly everywhere. On November's rate table, uMake quoted the
+diagonal design at $310.80 ($17.22 less than the "+" legs' $328.02). Requoting the swapped-head / flowing-waist
+update in December 2026 came to **$381.95** before tax because uMake raised its 15 mm Baltic birch prices across
+the board (even the unchanged `top.dxf` jumped from $87.29 to $117.98). The cutting drops from 22.5 to 17.0 m, the table is 1 kg lighter, and
 there's more room between the legs. The one new job is at the fit-up: I cut each crosspiece 1.5 mm taller than
 the nominal slot depth so even the thinnest stock reaches the deck after settling into the round seat, then sand
 its top edge until the deck sits on it and on the shoulders together. Keep the leg wedges tapped in and check

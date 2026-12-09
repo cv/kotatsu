@@ -1,7 +1,7 @@
 # v2: the design on main
 
-This is the specification for **v2**, the design on `main` (estimated $303.43 before tax by the uMake price model;
-previous head/deck quoted at $310.80, ready to requote once heater checks finish, not ordered yet). v1 was ordered (git tag `v1-ordered`), assembled and is in use. The story of how it got here is
+This is the specification for **v2**, the design on `main` (quoted at **$381.95 before tax** on uMake in December
+2026 after a shop rate increase, saved in my account, not ordered yet; $303.43 at November rates). v1 was ordered (git tag `v1-ordered`), assembled and is in use. The story of how it got here is
 in the README; assembly and finishing live in [docs/build.md](docs/build.md), finite-element checks in
 [docs/fea.md](docs/fea.md), and uMake quotes in [docs/quote.md](docs/quote.md). Every number below comes from
 `params.toml`, and anything unconfirmed is marked **TODO-verify**.
@@ -97,11 +97,11 @@ Total: **18 parts, 10.6 kg, 16.9 m of cutting**, fitting on one 48 × 96" sheet.
 | Item | Cost |
 |---|---|
 | Heater (PaletteLife, amazon.ca, delivered) | $258 |
-| uMake: 18 parts at 15mm, **quoted $310.80 + ~$37.30 tax** (saved, not ordered, [docs/quote.md](docs/quote.md)); ~$400 with tax if finalization adds ~15 % like v1 | $348–400 |
+| uMake: 18 parts at 15mm, **quoted $381.95 + ~$45.83 tax** (2026-12, saved, not ordered, [docs/quote.md](docs/quote.md)); ~$492 with tax if finalization still adds ~15 % like v1 | $428–492 |
 | Quilt: oversized king quilt, 120 × 120 in | about $200 |
 | Sandpaper, birch edge banding and finishing oil | $30–50 |
 | Zaisu (bought, adjustable, ~$70 + tax) | $78 |
-| **Total** | **about $915–985** |
+| **Total** | **about $995–1080** |
 
 ## Off-season storage
 

@@ -5,22 +5,30 @@ finalized invoice was higher: $405.83 + tax = $454.53 (TODO-verify what was adde
 quotes over two days, and I learned more about pricing from the cart than from the published
 rules.
 
-## The current design: the frame at v1's height, 388 mm (2026-11, saved in my account, not ordered)
-Baltic birch, 15mm, CNC router, millimetres. A new quote with the six current files (the leg plate 18 mm taller).
+## The current design: swapped-head legs & flowing-waist X deck (2026-12, saved in my account, not ordered)
+Baltic birch, 15mm, CNC router, millimetres. Clean new quote with all six current files, saved and verified after reload.
 
 | Part | Size | Qty | Each | Line |
 |---|---|---|---|---|
-| top | 860 × 860 mm | 1 | $87.29 | $87.29 |
-| deck | 769 × 769 mm | 1 | $101.79 | $101.79 |
-| leg plate (170 mm head, the 388 mm frame: owner 2026-11) | 199 × 388 mm | 4 | $19.70 | $78.80 |
-| leg crosspiece | 90 × 26.5 mm | 4 | $2.53 | $10.12 |
-| heater cheek | 380 × 46 mm | 2 | $10.85 | $21.70 |
-| wedge | 60 × 17 mm | 6 | $1.85 | $11.10 |
-| **Subtotal** | | **18** | | **$310.80** |
+| top | 860 × 860 mm | 1 | $117.98 | $117.98 |
+| deck (flowing-waist X, R180/48 ring) | 752 × 752 mm | 1 | $125.53 | $125.53 |
+| leg plate (swapped head, 160 mm) | 189 × 388 mm | 4 | $22.58 | $90.32 |
+| leg crosspiece (inboard) | 110 × 21.5 mm | 4 | $3.35 | $13.40 |
+| heater cheek (30 mm ears) | 360 × 46 mm | 2 | $11.42 | $22.84 |
+| wedge | 60 × 17 mm | 6 | $1.98 | $11.88 |
+| **Subtotal** | | **18** | | **$381.95** |
 
-$1.47 more than at 370 mm; at the time my price model said +$1.17 and $305.56 in all (1.7 % low). After the
-swapped-head leg and flowing-waist deck upgrade (189 × 388 mm legs, 752 × 752 mm deck, 360 mm cheeks), the
-price model predicts **$303.43** (−$2.13); ready to requote on uMake once the heater checks are done. With 12 % tax about $348.10;
+**uMake raised its 15mm Baltic birch rates between November and December 2026.** Even the byte-identical
+`top.dxf` jumped from $87.29 to $117.98 (+35 %) and `wedge.dxf` from $1.85 to $1.98 (+7 %), while the
+previous November saved quote in my account stayed locked at $310.80. My price model (`kotatsu/price.py`,
+fitted on the five November 15mm quotes) predicts **$303.43** at November rates (−$2.13 vs. the prior 170 mm
+head design's $305.56); the live December total is **26 % higher** ($381.95 before tax, about **$427.78** with
+12 % BC tax; ~$492 with tax if finalization still adds ~15 % like v1). Shipping should stay free (one 91 cm box,
+10.6 kg raw wood).
+
+*(Prior saved quote, 2026-11, 388 mm frame before the swapped-head / flowing-waist upgrade: $310.80 before tax —
+top $87.29, deck 769² $101.79, 4× leg plate 199×388 $78.80, 4× crosspiece 90×26.5 $10.12, 2× cheek 380×46
+$21.70, 6× wedge $11.10; Nov-fitted model said $305.56.)* With 12 % tax about $348.10;
 if uMake's finalization adds what it did to v1 (+15 %), about $400 with tax. Shipping should stay free (the same 91 cm
 box, about 10.5 kg).
 

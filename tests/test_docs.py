@@ -68,7 +68,7 @@ def test_current_design_figures_match_code(P):
         ("docs/fea.md", r"spring model: ([\d.]+) MPa", sw["stress"]["leg_MPa"], 0.1),
         ("docs/fea.md", r"spring model: [\d.]+ MPa, ([\d.]+) mm sway", sw["x"]["sway_mm"]["200"], 0.02),
         # docs/quote.md — price model prediction
-        ("docs/quote.md", r"price model predicts \*\*\$([\d.]+)\*\*", pe["subtotal"], 0.05),
+        ("docs/quote.md", r"predicts \*\*\$([\d.]+)\*\* at November rates", pe["subtotal"], 0.05),
         # docs/futon.md — heater clearance
         ("docs/futon.md", r"\((\d+) mm heater underside", c["heater underside"], 0.5),
     ]
